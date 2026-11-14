@@ -35,11 +35,22 @@ public final class ReflectiveAccessGuard {
             "net.seraphina.ninecun_lingtai.";
     public static final String GUARD_INTERNAL_NAME =
             "net/seraphina/ninecun_lingtai/utility/jvm/ReflectiveAccessGuard";
+    static final String[] SAFE_PATH = {
+            "mezz.jei.",
+            "io.github.seraphina."
+    };
 
     private static final Pattern SRG_NAME_PATTERN = Pattern.compile("[mf]_\\d+_");
     private static final StackWalker STACK_WALKER = StackWalker.getInstance(
             StackWalker.Option.RETAIN_CLASS_REFERENCE);
     private static final Map<String, String> SRG_MAPPINGS = new ConcurrentHashMap<>();
+    private static final Map<String, Boolean> SAFE_PATH_CACHE = new ConcurrentHashMap<>();
+    private static final ClassValue<Boolean> SAFE_CLASS_CACHE = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return isSafePath(type.getName());
+        }
+    };
     private static volatile ClassLoader srgMappingLoader;
     private static volatile Method srgRemapMethod;
     private static volatile Object srgMethodDomain;
@@ -618,7 +629,8 @@ public final class ReflectiveAccessGuard {
 
     public static boolean isProtectedClass(Class<?> targetClass) {
         return targetClass != null
-                && targetClass.getName().startsWith(TARGET_PACKAGE_PREFIX);
+                && targetClass.getName().startsWith(TARGET_PACKAGE_PREFIX)
+                && !SAFE_CLASS_CACHE.get(targetClass);
     }
 
     public static void checkClass(Class<?> targetClass, String operation) {
@@ -871,7 +883,20 @@ public final class ReflectiveAccessGuard {
 
     private static boolean isProtectedClassName(String className) {
         String normalizedName = className.replace('/', '.');
-        return normalizedName.startsWith(TARGET_PACKAGE_PREFIX);
+        return normalizedName.startsWith(TARGET_PACKAGE_PREFIX)
+                && !isSafePath(normalizedName);
+    }
+
+    private static boolean isSafePath(String className) {
+        String normalizedName = className.replace('/', '.');
+        return SAFE_PATH_CACHE.computeIfAbsent(normalizedName, name -> {
+            for (String path : SAFE_PATH) {
+                if (name.contains(path)) {
+                    return true;
+                }
+            }
+            return false;
+        });
     }
 
     private static SecurityException accessDenied(String operation, String target) {
@@ -891,6 +916,10 @@ public final class ReflectiveAccessGuard {
         });
         if (callerClass == null) {
             return false;
+        }
+
+        if (SAFE_CLASS_CACHE.get(callerClass)) {
+            return true;
         }
 
         if (!callerClass.getName().startsWith(TARGET_PACKAGE_PREFIX)) {
