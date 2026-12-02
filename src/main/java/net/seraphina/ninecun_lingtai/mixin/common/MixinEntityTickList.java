@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EntityTickList.class)
 public abstract class MixinEntityTickList {
-    @Inject(method = "remove", at=@At("HEAD"))
+    @Inject(method = "remove", at=@At("HEAD"), cancellable = true)
     private void remove(Entity pEntity, CallbackInfo ci) {
         if (pEntity instanceof LivingEntity livingEntity && CultivationDefenseUtility.hasActiveDefense(livingEntity)) {
             EntityUtility.protectEntity(livingEntity);
