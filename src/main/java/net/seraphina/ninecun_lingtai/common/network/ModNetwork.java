@@ -176,7 +176,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "91781376";
+    private static final String PROTOCOL_VERSION = "91781377";
     private static final float ASCENSION_TRIBULATION_RADIUS = 24.0F;
     private static final float ASCENSION_TRIBULATION_INTENSITY = 1.65F;
     private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -1603,6 +1603,9 @@ public final class ModNetwork {
                 active,
                 session.phase().ordinal(),
                 session.phaseRemainingTicks(),
+                session.phase() == TribulationPhase.DISSIPATING
+                        ? CommonConfig.TRIBULATION_DISSIPATION_TICKS.get() : CommonConfig.TRIBULATION_PREPARATION_TICKS.get(),
+                session.dimension().location(),
                 session.type().strikeCount(),
                 session.completedStrikes(),
                 session.center().x,
@@ -1622,6 +1625,8 @@ public final class ModNetwork {
                 active,
                 getAscensionTribulationPhase(session.phase()).ordinal(),
                 session.phaseRemainingTicks(),
+                CommonConfig.TRIBULATION_PREPARATION_TICKS.get(),
+                session.dimension().location(),
                 AscensionManager.TOTAL_STRIKES,
                 session.completedStrikes(),
                 session.center().x,

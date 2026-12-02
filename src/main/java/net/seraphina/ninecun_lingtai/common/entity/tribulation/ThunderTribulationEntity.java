@@ -29,7 +29,6 @@ import java.util.UUID;
 
 /**
  * A damage-aware tribulation strike that is also a vanilla LightningBolt.
- * The inherited client renderer is intentionally used without a custom visual renderer.
  */
 public final class ThunderTribulationEntity extends LightningBolt {
     private static final String OWNER_UUID_KEY = "OwnerUuid";
@@ -55,6 +54,8 @@ public final class ThunderTribulationEntity extends LightningBolt {
             ThunderTribulationEntity.class,
             EntityDataSerializers.FLOAT
     );
+    private static final EntityDataAccessor<Long> DISCHARGE_TIME = SynchedEntityData.defineId(
+            ThunderTribulationEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> REMAINING_TICKS = SynchedEntityData.defineId(
             ThunderTribulationEntity.class,
             EntityDataSerializers.INT
@@ -78,6 +79,7 @@ public final class ThunderTribulationEntity extends LightningBolt {
             float damage,
             float intensity
     ) {
+        this.entityData.set(DISCHARGE_TIME, level().getGameTime());
         this.entityData.set(OWNER_UUID, Optional.of(owner.getUUID()));
         this.entityData.set(STRIKE_INDEX, strikeIndex);
         this.entityData.set(DAMAGE, damage);
@@ -101,12 +103,18 @@ public final class ThunderTribulationEntity extends LightningBolt {
         return this.entityData.get(INTENSITY);
     }
 
+    public float dischargeAge(float partialTick) {
+        long start = entityData.get(DISCHARGE_TIME);
+        return start < 0 ? -1 : level().getGameTime() - start + partialTick;
+    }
+
     public int getRemainingTicks() {
         return this.entityData.get(REMAINING_TICKS);
     }
 
     @Override
     public void defineSynchedData() {
+        this.entityData.define(DISCHARGE_TIME, -1L);
         this.entityData.define(OWNER_UUID, Optional.empty());
         this.entityData.define(STRIKE_INDEX, 1);
         this.entityData.define(DAMAGE, 1.0F);
@@ -117,8 +125,7 @@ public final class ThunderTribulationEntity extends LightningBolt {
     @Override
     public void tick() {
         // LightningBolt.tick() applies vanilla fire and thunder-hit behavior. The tribulation
-        // owns its damage and lifetime, so run the common entity tick only and let the vanilla
-        // LightningBoltRenderer handle the client appearance.
+        // owns its damage and lifetime, so run the common entity tick only.
         this.baseTick();
         this.setNoGravity(true);
         this.noPhysics = true;
@@ -149,6 +156,8 @@ public final class ThunderTribulationEntity extends LightningBolt {
 
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
+        this.entityData.set(DISCHARGE_TIME, compoundTag.contains("DischargeTime")
+                ? compoundTag.getLong("DischargeTime") : level().getGameTime() - 15);
         if (compoundTag.hasUUID(OWNER_UUID_KEY)) {
             this.entityData.set(OWNER_UUID, Optional.of(compoundTag.getUUID(OWNER_UUID_KEY)));
         }
@@ -163,6 +172,7 @@ public final class ThunderTribulationEntity extends LightningBolt {
 
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
+        compoundTag.putLong("DischargeTime", entityData.get(DISCHARGE_TIME));
         this.getOwnerUuid().ifPresent(ownerUuid -> compoundTag.putUUID(OWNER_UUID_KEY, ownerUuid));
         compoundTag.putInt(STRIKE_INDEX_KEY, this.getStrikeIndex());
         compoundTag.putFloat(DAMAGE_KEY, this.getDamage());

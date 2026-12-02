@@ -1,189 +1,88 @@
 package net.seraphina.ninecun_lingtai.client.utility;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.seraphina.ninecun_lingtai.client.tribulation.ClientTribulationManager;
-import net.seraphina.ninecun_lingtai.client.tribulation.ClientTribulationManager.ClientTribulationState;
-import net.minecraft.client.Camera;
+import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.seraphina.ninecun_lingtai.ModMain;
+import net.seraphina.ninecun_lingtai.client.render.TribulationBoltRenderer;
+import net.seraphina.ninecun_lingtai.client.render.TribulationCloudShader;
+import net.seraphina.ninecun_lingtai.client.tribulation.ClientTribulationManager;
 import org.joml.Matrix4f;
 
 public final class TribulationCloudRenderUtility {
-
-    public static void render(RenderGuiOverlayEvent.Post event) {
-        if (!event.getOverlay().id().equals(VanillaGuiOverlay.HOTBAR.id())) {
-            return;
-        }
-        Minecraft minecraft = Minecraft.getInstance();
-        float alpha = ClientTribulationManager.getLocalCloudAlpha(event.getPartialTick());
-        if (minecraft.options.hideGui || alpha <= 0.001F) {
-            return;
-        }
-        drawFallback(event, alpha);
-    }
+    private static final ResourceLocation DENSITY = ResourceLocation.fromNamespaceAndPath(
+            ModMain.MOD_ID, "textures/effect/tribulation/cloud_density.png");
+    // Corner bits are X, Y, Z. Each opposing pair bounds a single ray interval.
+    private static final int[][] FACES = {
+            {0, 4, 6, 2}, {1, 3, 7, 5}, {0, 1, 5, 4},
+            {2, 6, 7, 3}, {0, 2, 3, 1}, {4, 5, 7, 6}
+    };
 
     public static void renderWorld(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-            return;
-        }
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || ClientTribulationManager.getStates().isEmpty()) {
-            return;
-        }
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
+        var level = Minecraft.getInstance().level;
+        ShaderInstance shader = TribulationCloudShader.getTribulationCloudShader();
+        if (level == null || shader == null || ClientTribulationManager.getStates().isEmpty()) return;
 
-        Camera camera = event.getCamera();
-        Vec3 cameraPosition = camera.getPosition();
-        PoseStack poseStack = event.getPoseStack();
-        poseStack.pushPose();
-        poseStack.translate(-cameraPosition.x, -cameraPosition.y, -cameraPosition.z);
+        Vec3 camera = event.getCamera().getPosition();
+        float partial = event.getPartialTick();
+        for (var state : ClientTribulationManager.getStates().values()) {
+            if (!state.dimension().equals(level.dimension().location())) continue;
+            float progress = ClientTribulationManager.getCloudIntensity(state, partial);
+            float radius = Mth.clamp(state.radius() * 1.45F, 44, 150);
+            Vec3 origin = state.center().add(0, 13, 0);
+            if (progress <= 0.001F || origin.distanceToSqr(camera) > Mth.square(radius + 128)) continue;
+            Vec3 eye = camera.subtract(origin).multiply(1 / radius, 1.0 / 25.0, 1 / radius);
+            var bolt = ClientTribulationManager.latestBolt(state);
+            float flash = ClientTribulationManager.flash(bolt, partial);
+            Vec3 source = bolt == null ? Vec3.ZERO : bolt.position().add(TribulationBoltRenderer.source(bolt)).subtract(origin);
+            shader.safeGetUniform("CloudEye").set((float)eye.x, (float)eye.y, (float)eye.z);
+            shader.safeGetUniform("CloudProgress").set(progress);
+            shader.safeGetUniform("CloudTime").set((level.getGameTime() % 72000L + partial) / 20.0F);
+            shader.safeGetUniform("FlashSource").set((float)source.x / radius, (float)source.z / radius, flash);
+            shader.safeGetUniform("SkyLight").set(level.getSkyDarken(partial));
+            // AFTER_WEATHER already includes the camera rotation in ModelViewMat.
+            Matrix4f matrix = new Matrix4f()
+                    .translate((float)(origin.x - camera.x), (float)(origin.y - camera.y), (float)(origin.z - camera.z))
+                    .scale(radius, 25, radius);
+            drawVolume(shader, matrix, eye);
+        }
+    }
 
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(
-                GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA
-        );
+    private static void drawVolume(ShaderInstance shader, Matrix4f matrix, Vec3 eye) {
+        RenderSystem.setShader(() -> shader);
+        RenderSystem.setShaderTexture(0, DENSITY);
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(false);
-        RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-
-        Matrix4f matrix = poseStack.last().pose();
-        for (ClientTribulationState state : ClientTribulationManager.getStates().values()) {
-            double renderDistance = state.radius() + 48.0D;
-            if (state.center().distanceToSqr(cameraPosition) > renderDistance * renderDistance) {
-                continue;
-            }
-            float intensity = ClientTribulationManager.getCloudIntensity(state, event.getPartialTick());
-            if (intensity > 0.001F) {
-                renderCloudShell(
-                        matrix,
-                        state.center(),
-                        state.radius(),
-                        intensity,
-                        minecraft.level.getGameTime() + event.getPartialTick()
-                );
-            }
-        }
-
-        RenderSystem.depthMask(true);
-        RenderSystem.enableCull();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableBlend();
-        poseStack.popPose();
-    }
-
-    private static void renderCloudShell(
-            Matrix4f matrix,
-            Vec3 center,
-            float radius,
-            float intensity,
-            float animationTime
-    ) {
-        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
-        bufferBuilder.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-
-        for (int layer = 0; layer < 3; layer++) {
-            float pulse = 0.97F + Mth.sin(animationTime * 0.045F + layer * 1.8F) * 0.03F;
-            float layerScale = (0.76F + layer * 0.13F) * pulse;
-            float horizontalRadius = radius * layerScale;
-            float verticalRadius = 7.0F + layer * 1.5F;
-            Vec3 cloudCenter = center.add(
-                    Mth.sin(animationTime * 0.018F + layer * 2.1F) * 1.4D,
-                    11.0D + layer * 0.7D + Mth.cos(animationTime * 0.022F + layer) * 0.35D,
-                    Mth.cos(animationTime * 0.016F + layer * 1.4F) * 1.4D
-            );
-            int color = layer == 0 ? 0x1C2745 : layer == 1 ? 0x111A32 : 0x0A1024;
-            int alpha = Mth.clamp(
-                    Math.round(intensity * (layer == 0 ? 76.0F : layer == 1 ? 58.0F : 42.0F)),
-                    0,
-                    120
-            );
-            appendEllipsoid(bufferBuilder, matrix, cloudCenter, horizontalRadius, verticalRadius, color, alpha);
-        }
-
-        BufferUploader.drawWithShader(bufferBuilder.end());
-    }
-
-    private static void appendEllipsoid(
-            BufferBuilder bufferBuilder,
-            Matrix4f matrix,
-            Vec3 center,
-            float horizontalRadius,
-            float verticalRadius,
-            int color,
-            int alpha
-    ) {
-        int latitudeSegments = 8;
-        int longitudeSegments = 24;
-        for (int latitude = 0; latitude < latitudeSegments; latitude++) {
-            float theta = Mth.PI * latitude / latitudeSegments;
-            float nextTheta = Mth.PI * (latitude + 1) / latitudeSegments;
-            for (int longitude = 0; longitude < longitudeSegments; longitude++) {
-                float phi = Mth.TWO_PI * longitude / longitudeSegments;
-                float nextPhi = Mth.TWO_PI * (longitude + 1) / longitudeSegments;
-                Vec3 first = ellipsoidPoint(center, theta, phi, horizontalRadius, verticalRadius);
-                Vec3 second = ellipsoidPoint(center, nextTheta, phi, horizontalRadius, verticalRadius);
-                Vec3 third = ellipsoidPoint(center, nextTheta, nextPhi, horizontalRadius, verticalRadius);
-                Vec3 fourth = ellipsoidPoint(center, theta, nextPhi, horizontalRadius, verticalRadius);
-                appendVertex(bufferBuilder, matrix, first, color, alpha);
-                appendVertex(bufferBuilder, matrix, second, color, alpha);
-                appendVertex(bufferBuilder, matrix, third, color, alpha);
-                appendVertex(bufferBuilder, matrix, first, color, alpha);
-                appendVertex(bufferBuilder, matrix, third, color, alpha);
-                appendVertex(bufferBuilder, matrix, fourth, color, alpha);
-            }
-        }
-    }
-
-    private static Vec3 ellipsoidPoint(
-            Vec3 center,
-            float theta,
-            float phi,
-            float horizontalRadius,
-            float verticalRadius
-    ) {
-        float sinTheta = Mth.sin(theta);
-        return center.add(
-                Mth.cos(phi) * sinTheta * horizontalRadius,
-                Mth.cos(theta) * verticalRadius,
-                Mth.sin(phi) * sinTheta * horizontalRadius
-        );
-    }
-
-    private static void appendVertex(
-            BufferBuilder bufferBuilder,
-            Matrix4f matrix,
-            Vec3 point,
-            int color,
-            int alpha
-    ) {
-        bufferBuilder.vertex(matrix, (float) point.x, (float) point.y, (float) point.z)
-                .color(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, alpha)
-                .endVertex();
-    }
-
-    private static void drawFallback(RenderGuiOverlayEvent.Post event, float alpha) {
         RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        event.getGuiGraphics().fill(
-                0,
-                0,
-                event.getWindow().getGuiScaledWidth(),
-                event.getWindow().getGuiScaledHeight(),
-                (Mth.clamp(Math.round(alpha * 220.0F), 0, 220) << 24) | 0x10182D
-        );
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        boolean inside = Math.abs(eye.x) <= 1 && eye.y >= 0 && eye.y <= 1 && Math.abs(eye.z) <= 1;
+        for (int i = 0; i < FACES.length; i++) {
+            boolean visible = switch (i) {
+                case 0 -> eye.x < -1;
+                case 1 -> eye.x > 1;
+                case 2 -> eye.y < 0;
+                case 3 -> eye.y > 1;
+                case 4 -> eye.z < -1;
+                default -> eye.z > 1;
+            };
+            if (!inside && !visible) continue;
+            for (int corner : FACES[i]) {
+                int x = corner & 1, y = (corner >> 1) & 1, z = (corner >> 2) & 1;
+                buffer.vertex(matrix, 2*x-1, y, 2*z-1).color(x*255, y*255, z*255, 255).endVertex();
+            }
+        }
+        BufferUploader.drawWithShader(buffer.end());
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
     }
 }

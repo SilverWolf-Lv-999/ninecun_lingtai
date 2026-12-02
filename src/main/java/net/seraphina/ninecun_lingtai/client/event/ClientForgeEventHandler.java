@@ -36,6 +36,8 @@ import net.seraphina.ninecun_lingtai.client.utility.AlchemyFurnaceHighlightRende
 import net.seraphina.ninecun_lingtai.client.utility.DefenseBarRenderUtility;
 import net.seraphina.ninecun_lingtai.client.utility.DefenseSpellHudRenderUtility;
 import net.seraphina.ninecun_lingtai.client.utility.TribulationCloudRenderUtility;
+import net.seraphina.ninecun_lingtai.common.entity.tribulation.ThunderTribulationEntity;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.seraphina.ninecun_lingtai.client.utility.NotificationRenderUtility;
 import net.seraphina.ninecun_lingtai.client.render.PushingMountainsRenderMeshManager;
 import net.seraphina.ninecun_lingtai.client.render.shader.screen.post.PostProcessingShaders;
@@ -69,6 +71,12 @@ import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = ModMain.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class ClientForgeEventHandler {
+    @SubscribeEvent
+    public static void onTribulationBolt(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof ThunderTribulationEntity bolt) {
+            ClientTribulationManager.trackBolt(bolt);
+        }
+    }
 
     @SubscribeEvent
     public static void onAddReloadListener(AddReloadListenerEvent event) {
@@ -273,7 +281,6 @@ public final class ClientForgeEventHandler {
         DefenseSpellHudRenderUtility.render(event);
         SpiritualEnergyHudRenderUtility.render(event);
         ClientSoulRoamingManager.renderBodyArrow(event);
-        TribulationCloudRenderUtility.render(event);
         NotificationRenderUtility.render(event);
         SoulConstellationOverlay.render(event);
         BreakthroughRitualHud.render(

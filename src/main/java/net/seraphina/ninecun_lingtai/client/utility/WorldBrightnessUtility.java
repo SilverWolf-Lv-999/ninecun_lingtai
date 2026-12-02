@@ -20,10 +20,7 @@ public final class WorldBrightnessUtility {
     }
 
     public static float applyLightTextureBrightness(float brightness) {
-        float darkness = ClientTribulationManager.getLocalDarkness(0.0F);
-        float baseBrightness = shouldRenderWorldAtFullBrightness()
-                ? FULL_WORLD_BRIGHTNESS
-                : brightness;
-        return baseBrightness * (1.0F - darkness * 0.65F);
+        if (!shouldRenderWorldAtFullBrightness()) return brightness;
+        return FULL_WORLD_BRIGHTNESS * (1.0F - ClientTribulationManager.getLocalDarkness(0.0F) * 0.36F);
     }
 }

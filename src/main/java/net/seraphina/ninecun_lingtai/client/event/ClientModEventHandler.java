@@ -52,7 +52,7 @@ import net.seraphina.ninecun_lingtai.client.render.PushingMountainsEntityRendere
 import net.seraphina.ninecun_lingtai.client.render.LightFlightShader;
 import net.seraphina.ninecun_lingtai.client.render.layer.BodyDefenseSpellLayer;
 import net.seraphina.ninecun_lingtai.common.item.ColorItem;
-import net.seraphina.ninecun_lingtai.common.entity.tribulation.ThunderTribulationEntity;
+import net.seraphina.ninecun_lingtai.client.render.TribulationBoltRenderer;
 import net.seraphina.ninecun_lingtai.common.registry.ModEntityTypes;
 import net.seraphina.ninecun_lingtai.common.registry.ModBlockEntityTypes;
 import net.seraphina.ninecun_lingtai.common.registry.ModItems;
@@ -60,9 +60,6 @@ import net.seraphina.ninecun_lingtai.common.registry.ModMenuTypes;
 import net.seraphina.ninecun_lingtai.client.utility.ClientCultivationDefenseUtility;
 import net.seraphina.ninecun_lingtai.utility.CultivationDefenseUtility;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LightningBoltRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -223,7 +220,7 @@ public final class ClientModEventHandler {
         );
         event.registerEntityRenderer(
                 ModEntityTypes.THUNDER_TRIBULATION.get(),
-                ClientModEventHandler::createVanillaLightningRenderer
+                TribulationBoltRenderer::new
         );
         event.registerEntityRenderer(
                 ModEntityTypes.PUSHING_MOUNTAINS_ENTITY.get(),
@@ -251,13 +248,6 @@ public final class ClientModEventHandler {
             net.minecraftforge.client.event.RegisterGuiOverlaysEvent event
     ) {
         event.registerAboveAll("mind_trial", MindTrialOverlay.INSTANCE);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static EntityRenderer<ThunderTribulationEntity> createVanillaLightningRenderer(
-            EntityRendererProvider.Context context
-    ) {
-        return (EntityRenderer<ThunderTribulationEntity>) (EntityRenderer<?>) new LightningBoltRenderer(context);
     }
 
     @SubscribeEvent
@@ -370,7 +360,7 @@ public final class ClientModEventHandler {
                 new ShaderInstance(
                         event.getResourceProvider(),
                         TRIBULATION_CLOUD_SHADER,
-                        DefaultVertexFormat.POSITION_COLOR_TEX
+                        DefaultVertexFormat.POSITION_COLOR
                 ),
                 TribulationCloudShader::setTribulationCloudShader
         );

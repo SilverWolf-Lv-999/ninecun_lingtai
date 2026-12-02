@@ -3,6 +3,7 @@ package net.seraphina.ninecun_lingtai.common.network.packet;
 import net.seraphina.ninecun_lingtai.client.tribulation.ClientTribulationManager;
 import net.seraphina.ninecun_lingtai.common.tribulation.TribulationPhase;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.fml.DistExecutor;
@@ -15,6 +16,8 @@ public record SyncTribulationStatePacket(
         boolean active,
         int phaseIndex,
         int phaseRemainingTicks,
+        int phaseDurationTicks,
+        ResourceLocation dimension,
         int totalStrikes,
         int completedStrikes,
         double centerX,
@@ -28,6 +31,8 @@ public record SyncTribulationStatePacket(
         buffer.writeBoolean(packet.active);
         buffer.writeInt(packet.phaseIndex);
         buffer.writeInt(packet.phaseRemainingTicks);
+        buffer.writeVarInt(packet.phaseDurationTicks);
+        buffer.writeResourceLocation(packet.dimension);
         buffer.writeInt(packet.totalStrikes);
         buffer.writeInt(packet.completedStrikes);
         buffer.writeDouble(packet.centerX);
@@ -43,6 +48,8 @@ public record SyncTribulationStatePacket(
                 buffer.readBoolean(),
                 buffer.readInt(),
                 buffer.readInt(),
+                buffer.readVarInt(),
+                buffer.readResourceLocation(),
                 buffer.readInt(),
                 buffer.readInt(),
                 buffer.readDouble(),

@@ -8,46 +8,55 @@
   "fragment": "ninecun_lingtai:tribulation_cloud",
   "attributes": [
     "Position",
-    "Color",
-    "UV0"
+    "Color"
   ],
-  "samplers": [],
+  "samplers": [
+    {
+      "name": "Sampler0"
+    }
+  ],
   "uniforms": [
     {
       "name": "ModelViewMat",
       "type": "matrix4x4",
       "count": 16,
-      "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+      "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
     },
     {
       "name": "ProjMat",
       "type": "matrix4x4",
       "count": 16,
-      "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+      "values": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
     },
     {
       "name": "CloudTime",
       "type": "float",
       "count": 1,
-      "values": [0.0]
+      "values": [0]
     },
     {
       "name": "CloudProgress",
       "type": "float",
       "count": 1,
-      "values": [0.0]
+      "values": [0]
     },
     {
-      "name": "ScreenSize",
+      "name": "CloudEye",
       "type": "float",
-      "count": 2,
-      "values": [1.0, 1.0]
+      "count": 3,
+      "values": [0, 0, 0]
     },
     {
-      "name": "Darkness",
+      "name": "FlashSource",
+      "type": "float",
+      "count": 3,
+      "values": [0, 0, 0]
+    },
+    {
+      "name": "SkyLight",
       "type": "float",
       "count": 1,
-      "values": [0.0]
+      "values": [1]
     }
   ]
 }

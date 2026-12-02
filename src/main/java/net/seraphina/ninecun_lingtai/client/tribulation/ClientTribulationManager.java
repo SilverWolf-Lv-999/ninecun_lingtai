@@ -10,18 +10,23 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
+import net.seraphina.ninecun_lingtai.common.entity.tribulation.ThunderTribulationEntity;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 public final class ClientTribulationManager {
-    private static final int PREPARATION_TICKS = 200;
-    private static final int DISSIPATION_TICKS = 100;
+    private static final List<ThunderTribulationEntity> BOLTS = new ArrayList<>();
     private static final Map<UUID, ClientTribulationState> STATES = new HashMap<>();
 
 
     public static void tick() {
+        BOLTS.removeIf(bolt -> bolt.isRemoved() || bolt.level() != Minecraft.getInstance().level || bolt.dischargeAge(0) > 14);
         STATES.values().forEach(ClientTribulationState::tick);
     }
 
@@ -45,6 +50,8 @@ public final class ClientTribulationManager {
             STATES.put(packet.playerId(), new ClientTribulationState(
                     packet.phase(),
                     packet.phaseRemainingTicks(),
+                    packet.phaseDurationTicks(),
+                    packet.dimension(),
                     packet.totalStrikes(),
                     packet.completedStrikes(),
                     new Vec3(packet.centerX(), packet.centerY(), packet.centerZ()),
@@ -68,18 +75,38 @@ public final class ClientTribulationManager {
                 0.0F,
                 1.0F
         );
-        return Mth.clamp(phaseDarkness * (0.45F + distanceFactor * 0.55F), 0.0F, 1.0F);
+        float flash = flash(latestBolt(state), partialTick);
+        return Mth.clamp((1.0F - 0.85F * flash) * phaseDarkness * (0.45F + distanceFactor * 0.55F), 0.0F, 1.0F);
     }
 
-    public static float getLocalCloudAlpha(float partialTick) {
-        return getLocalDarkness(partialTick) * 0.78F;
+    public static void trackBolt(ThunderTribulationEntity bolt) {
+        BOLTS.add(bolt);
+    }
+
+    public static ThunderTribulationEntity latestBolt(ClientTribulationState state) {
+        ThunderTribulationEntity latest = null;
+        for (ThunderTribulationEntity bolt : BOLTS) {
+            if (bolt.level() == Minecraft.getInstance().level && !bolt.isRemoved()
+                    && bolt.getOwnerUuid().map(STATES::get).orElse(null) == state
+                    && (latest == null || bolt.dischargeAge(0) < latest.dischargeAge(0))) {
+                latest = bolt;
+            }
+        }
+        return latest;
+    }
+
+    public static float flash(ThunderTribulationEntity bolt, float partialTick) {
+        if (bolt == null || Minecraft.getInstance().options.hideLightningFlash().get()) return 0;
+        float age = bolt.dischargeAge(partialTick);
+        return age < 0 ? 0 : (float) (Math.exp(-age * 0.64)
+                + 0.58 * Math.exp(-Math.abs(age - 4.0) * 1.5));
     }
 
     public static float getCloudIntensity(ClientTribulationState state, float partialTick) {
         float remainingTicks = Math.max(0.0F, state.phaseRemainingTicks - partialTick);
         return switch (state.phase) {
             case PREPARING -> 1.0F - Mth.clamp(
-                    remainingTicks / (float) PREPARATION_TICKS,
+                    remainingTicks / state.phaseDurationTicks,
                     0.0F,
                     1.0F
             );
@@ -87,7 +114,7 @@ public final class ClientTribulationManager {
             case INNER_DEMON -> 0.96F;
             case AFTERMATH -> 0.92F;
             case DISSIPATING -> Mth.clamp(
-                    remainingTicks / (float) DISSIPATION_TICKS,
+                    remainingTicks / state.phaseDurationTicks,
                     0.0F,
                     1.0F
             );
@@ -130,6 +157,7 @@ public final class ClientTribulationManager {
 
     public static void reset() {
         STATES.clear();
+        BOLTS.clear();
     }
 
     private static ClientTribulationState getLocalState() {
@@ -143,7 +171,7 @@ public final class ClientTribulationManager {
     }
 
     private static boolean isInsideArea(LocalPlayer player, ClientTribulationState state) {
-        return player.level().dimension().equals(state.dimension)
+        return player.level().dimension().location().equals(state.dimension)
                 && player.distanceToSqr(state.center) <= (state.radius + 16.0D) * (state.radius + 16.0D);
     }
 
@@ -157,7 +185,8 @@ public final class ClientTribulationManager {
                 0.0F,
                 1.0F
         );
-        float strikeFactor = state.completedStrikes <= 0 ? 0.0F : 1.0F;
+        ThunderTribulationEntity bolt = latestBolt(state);
+        float strikeFactor = bolt == null ? 0.0F : Mth.clamp(1.0F - bolt.dischargeAge(partialTick) / 8.0F, 0, 1);
         float time = cameraEntity.tickCount + partialTick;
         return Mth.sin(time * 1.9F + phaseOffset) * 0.55F * distanceFactor * strikeFactor;
     }
@@ -170,11 +199,14 @@ public final class ClientTribulationManager {
         private Vec3 center;
         private float radius;
         private float intensity;
-        private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
+        private ResourceLocation dimension;
+        private int phaseDurationTicks;
 
         private ClientTribulationState(
                 TribulationPhase phase,
                 int phaseRemainingTicks,
+                int phaseDurationTicks,
+                ResourceLocation dimension,
                 int totalStrikes,
                 int completedStrikes,
                 Vec3 center,
@@ -188,9 +220,8 @@ public final class ClientTribulationManager {
             this.center = center;
             this.radius = radius;
             this.intensity = intensity;
-            this.dimension = Minecraft.getInstance().level == null
-                    ? net.minecraft.world.level.Level.OVERWORLD
-                    : Minecraft.getInstance().level.dimension();
+            this.dimension = dimension;
+            this.phaseDurationTicks = Math.max(1, phaseDurationTicks);
         }
 
         private void tick() {
@@ -211,11 +242,17 @@ public final class ClientTribulationManager {
                 );
             }
             this.phase = packetPhase;
+            this.dimension = packet.dimension();
+            this.phaseDurationTicks = Math.max(1, packet.phaseDurationTicks());
             this.totalStrikes = packet.totalStrikes();
             this.completedStrikes = packet.completedStrikes();
             this.center = new Vec3(packet.centerX(), packet.centerY(), packet.centerZ());
             this.radius = packet.radius();
             this.intensity = packet.intensity();
+        }
+
+        public ResourceLocation dimension() {
+            return dimension;
         }
 
         public Vec3 center() {

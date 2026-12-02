@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -220,7 +219,6 @@ public final class AscensionManager {
             fail(player);
             return;
         }
-        spawnCloudParticles(player, session);
 
         switch (session.phase()) {
             case PREPARING -> tickPreparing(player, session);
@@ -557,41 +555,6 @@ public final class AscensionManager {
         };
     }
 
-    private static void spawnCloudParticles(ServerPlayer player, AscensionSession session) {
-        ServerLevel level = player.serverLevel();
-        float intensity = switch (session.phase()) {
-            case PREPARING -> 0.20F + (1.0F - Mth.clamp(
-                    session.phaseRemainingTicks()
-                            / (float) Math.max(1, CommonConfig.TRIBULATION_PREPARATION_TICKS.get()),
-                    0.0F,
-                    1.0F
-            )) * 0.80F;
-            case STRIKING -> 1.0F;
-            case QUESTIONS -> 0.75F;
-        };
-        level.sendParticles(
-                ParticleTypes.CLOUD,
-                session.center().x,
-                session.center().y + 12.0D,
-                session.center().z,
-                Math.max(4, Math.round(8.0F * intensity)),
-                24.0D,
-                2.2D,
-                24.0D,
-                0.018D
-        );
-        level.sendParticles(
-                ParticleTypes.SMOKE,
-                session.center().x,
-                session.center().y + 13.0D,
-                session.center().z,
-                Math.max(2, Math.round(5.0F * intensity)),
-                20.0D,
-                1.7D,
-                20.0D,
-                0.010D
-        );
-    }
 
     public enum StartResult {
         STARTED,
