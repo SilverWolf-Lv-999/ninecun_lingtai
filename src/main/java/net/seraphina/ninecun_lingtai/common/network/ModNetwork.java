@@ -126,6 +126,7 @@ import net.seraphina.ninecun_lingtai.common.network.packet.TravelToThreeThousand
 import net.seraphina.ninecun_lingtai.common.network.packet.TriggerBodyShieldPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.RequestSpaceRiftGuiPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.OpenSpaceRiftGuiPacket;
+import net.seraphina.ninecun_lingtai.common.network.packet.SpaceRiftTransitPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.CreateSpaceRiftPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.SaveSpaceRiftWaypointPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.DeleteSpaceRiftWaypointPacket;
@@ -175,7 +176,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "91781371";
+    private static final String PROTOCOL_VERSION = "91781376";
     private static final float ASCENSION_TRIBULATION_RADIUS = 24.0F;
     private static final float ASCENSION_TRIBULATION_INTENSITY = 1.65F;
     private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -188,6 +189,11 @@ public final class ModNetwork {
     private static int nextPacketId;
 
     public static void register() {
+        CHANNEL.messageBuilder(SpaceRiftTransitPacket.class, getId(), NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SpaceRiftTransitPacket::encode)
+                .decoder(SpaceRiftTransitPacket::decode)
+                .consumerMainThread(SpaceRiftTransitPacket::handle)
+                .add();
         CHANNEL.messageBuilder(
                         RequestSpaceRiftGuiPacket.class,
                         getId(),
@@ -1847,6 +1853,10 @@ public final class ModNetwork {
             ServerPlayer player,
             OpenSpaceRiftGuiPacket packet
     ) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    public static void sendRiftTransit(ServerPlayer player, SpaceRiftTransitPacket packet) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
     public static void sendPalmBuddhaMembers(ServerPlayer player, int pageIndex) {

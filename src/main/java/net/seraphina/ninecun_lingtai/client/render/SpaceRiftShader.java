@@ -17,6 +17,7 @@ public final class SpaceRiftShader {
     }
 
     public static void setSpaceRiftShader(ShaderInstance shaderInstance) {
+        net.seraphina.ninecun_lingtai.client.space.SpaceRiftTerrainTexture.clear();
         spaceRiftShader = shaderInstance;
     }
 }
