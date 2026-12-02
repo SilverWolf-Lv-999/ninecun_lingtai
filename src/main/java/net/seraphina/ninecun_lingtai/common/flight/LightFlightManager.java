@@ -17,7 +17,6 @@ import net.seraphina.ninecun_lingtai.utility.SpiritualRootUtility;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 
 import java.util.Map;
 import java.util.Optional;
@@ -25,7 +24,6 @@ import java.util.WeakHashMap;
 
 public final class LightFlightManager {
     private static final float BASE_FLYING_SPEED = 0.05F;
-    private static final float MAXIMUM_LIGHT_FLYING_SPEED = 1300.0F;
     private static final double AIR_WALKING_SPEED_MULTIPLIER = 4.7D;
     private static final int ENERGY_CONSUMPTION_INTERVAL_TICKS = 20;
     private static final int CHUNK_LOADING_RECOVERY_TIMEOUT_TICKS = 3;
@@ -235,16 +233,15 @@ public final class LightFlightManager {
         if (style == LightFlightStyle.LIGHT && PlayerLightFlightData.isBoosting(player, gameTime)) {
             multiplier *= CommonConfig.LIGHT_FLIGHT_BOOST_MULTIPLIER.get();
         }
-        return (float) Mth.clamp(
-                PlayerValueControlUtility.applyApplication(
+        return Math.max(
+                BASE_FLYING_SPEED,
+                style.limitFlightSpeed((float) PlayerValueControlUtility.applyApplication(
                         SwordFlightManager.getDefaultFlightSpeed(player) * multiplier,
                         PlayerValueControlUnlockUtility.getEffectiveApplication(
                                 player,
                                 PlayerValueControlType.LIGHT_FLIGHT_SPEED
                         )
-                ),
-                BASE_FLYING_SPEED,
-                MAXIMUM_LIGHT_FLYING_SPEED
+                ))
         );
     }
 

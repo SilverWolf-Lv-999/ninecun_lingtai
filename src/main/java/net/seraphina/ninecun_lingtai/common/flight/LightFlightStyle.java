@@ -6,17 +6,23 @@ import java.util.Arrays;
 import java.util.Optional;
 
 public enum LightFlightStyle {
-    LIGHT("light"),
-    AIR_WALKING("air_walking");
+    LIGHT("light", 50.0F / 3.0F),
+    AIR_WALKING("air_walking", 50.0F / 23.453724F);
 
     private final String serializedName;
+    private final float maximumFlightSpeed;
 
-    LightFlightStyle(String serializedName) {
+    LightFlightStyle(String serializedName, float maximumFlightSpeed) {
         this.serializedName = serializedName;
+        this.maximumFlightSpeed = maximumFlightSpeed;
     }
 
     public String getSerializedName() {
         return this.serializedName;
+    }
+
+    public float limitFlightSpeed(float flightSpeed) {
+        return Math.min(flightSpeed, this.maximumFlightSpeed);
     }
 
     public static Optional<LightFlightStyle> forRealm(CultivationRealm realm) {
