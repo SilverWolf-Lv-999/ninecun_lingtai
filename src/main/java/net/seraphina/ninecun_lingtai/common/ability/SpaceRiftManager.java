@@ -1,5 +1,7 @@
 package net.seraphina.ninecun_lingtai.common.ability;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -22,33 +24,61 @@ public final class SpaceRiftManager {
     private SpaceRiftManager() {
     }
 
-    public static void sendDimensions(ServerPlayer player) {
+    public static void sendScreen(ServerPlayer player) {
         if (!canUse(player)) {
             return;
         }
-        List<ResourceLocation> dimensions = new ArrayList<>();
+        List<ResourceLocation> dimensionIds = new ArrayList<>();
         for (ServerLevel level : player.server.getAllLevels()) {
-            if (!level.dimension().location().equals(player.level().dimension().location())) {
-                dimensions.add(level.dimension().location());
-            }
+            dimensionIds.add(level.dimension().location());
         }
-        dimensions.sort(Comparator.comparing(ResourceLocation::toString));
-        ModNetwork.sendOpenSpaceRiftGui(player, new OpenSpaceRiftGuiPacket(dimensions));
+        dimensionIds.sort(Comparator.comparing(ResourceLocation::toString));
+        SpaceRiftSnapshot snapshot = new SpaceRiftSnapshot(
+                player.serverLevel().dimension().location(),
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                dimensionIds,
+                PlayerSpaceRiftData.getWaypoints(player)
+        );
+        ModNetwork.sendOpenSpaceRiftGui(player, new OpenSpaceRiftGuiPacket(snapshot));
     }
 
-    public static void create(ServerPlayer player, ResourceLocation targetId) {
-        if (!canUse(player) || targetId == null) {
+    public static void addWaypoint(ServerPlayer player, SpaceRiftWaypoint waypoint) {
+        if (!canUse(player)
+                || waypoint == null
+                || player.server.getLevel(ResourceKey.create(Registries.DIMENSION, waypoint.dimensionId())) == null) {
             return;
         }
-        ResourceKey<Level> targetKey = ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, targetId);
+        if (PlayerSpaceRiftData.add(player, waypoint)) {
+            sendScreen(player);
+        }
+    }
+
+    public static void removeWaypoint(ServerPlayer player, SpaceRiftWaypoint waypoint) {
+        if (!canUse(player) || waypoint == null) {
+            return;
+        }
+        if (PlayerSpaceRiftData.remove(player, waypoint)) {
+            sendScreen(player);
+        }
+    }
+
+    public static void create(ServerPlayer player, SpaceRiftWaypoint waypoint) {
+        if (!canUse(player) || waypoint == null) {
+            return;
+        }
+        ResourceLocation targetId = waypoint.dimensionId();
+        ResourceKey<Level> targetKey = ResourceKey.create(Registries.DIMENSION, targetId);
         ServerLevel targetLevel = player.server.getLevel(targetKey);
-        if (targetLevel == null || targetLevel == player.serverLevel()) {
+        if (targetLevel == null) {
             return;
         }
         ResourceLocation sourceId = player.serverLevel().dimension().location();
         Vec3 direction = player.getLookAngle().normalize();
         Vec3 sourcePosition = player.position().add(direction.scale(3.0D));
-        Vec3 targetPosition = new Vec3(player.getX(), player.getY(), player.getZ());
+        Vec3 targetPosition = new Vec3(waypoint.x(), waypoint.y(), waypoint.z());
+        targetLevel.getChunkAt(BlockPos.containing(targetPosition));
         SpaceRiftEntity source = ModEntityTypes.SPACE_RIFT.get().create(player.serverLevel());
         SpaceRiftEntity target = ModEntityTypes.SPACE_RIFT.get().create(targetLevel);
         if (source == null || target == null) {

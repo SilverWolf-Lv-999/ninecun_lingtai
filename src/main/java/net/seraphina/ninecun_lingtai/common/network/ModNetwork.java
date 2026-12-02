@@ -127,6 +127,8 @@ import net.seraphina.ninecun_lingtai.common.network.packet.TriggerBodyShieldPack
 import net.seraphina.ninecun_lingtai.common.network.packet.RequestSpaceRiftGuiPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.OpenSpaceRiftGuiPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.CreateSpaceRiftPacket;
+import net.seraphina.ninecun_lingtai.common.network.packet.SaveSpaceRiftWaypointPacket;
+import net.seraphina.ninecun_lingtai.common.network.packet.DeleteSpaceRiftWaypointPacket;
 import net.seraphina.ninecun_lingtai.common.flight.LightFlightManager;
 import net.seraphina.ninecun_lingtai.common.player.PlayerLightFlightData;
 import net.seraphina.ninecun_lingtai.common.player.PlayerShrinkEarthData;
@@ -173,7 +175,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "91781370";
+    private static final String PROTOCOL_VERSION = "91781371";
     private static final float ASCENSION_TRIBULATION_RADIUS = 24.0F;
     private static final float ASCENSION_TRIBULATION_INTENSITY = 1.65F;
     private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -212,6 +214,24 @@ public final class ModNetwork {
                 .encoder(CreateSpaceRiftPacket::encode)
                 .decoder(CreateSpaceRiftPacket::decode)
                 .consumerMainThread(CreateSpaceRiftPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(
+                        SaveSpaceRiftWaypointPacket.class,
+                        getId(),
+                        NetworkDirection.PLAY_TO_SERVER
+                )
+                .encoder(SaveSpaceRiftWaypointPacket::encode)
+                .decoder(SaveSpaceRiftWaypointPacket::decode)
+                .consumerMainThread(SaveSpaceRiftWaypointPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(
+                        DeleteSpaceRiftWaypointPacket.class,
+                        getId(),
+                        NetworkDirection.PLAY_TO_SERVER
+                )
+                .encoder(DeleteSpaceRiftWaypointPacket::encode)
+                .decoder(DeleteSpaceRiftWaypointPacket::decode)
+                .consumerMainThread(DeleteSpaceRiftWaypointPacket::handle)
                 .add();
         CHANNEL.messageBuilder(
                         RequestGreatCausalityPacket.class,

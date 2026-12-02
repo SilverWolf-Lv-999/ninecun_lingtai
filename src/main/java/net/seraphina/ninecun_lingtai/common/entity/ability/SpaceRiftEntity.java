@@ -116,6 +116,17 @@ public final class SpaceRiftEntity extends Entity implements IEntityAdditionalSp
             return;
         }
         player.getPersistentData().putLong(TELEPORT_COOLDOWN_KEY, gameTime + 20L);
+        if (destinationLevel == sourceLevel) {
+            player.teleportTo(
+                    destinationLevel,
+                    destination.x,
+                    destination.y,
+                    destination.z,
+                    player.getYRot(),
+                    player.getXRot()
+            );
+            return;
+        }
         player.changeDimension(
                 destinationLevel,
                 ThreeThousandRealmManager.createManagedRealmTeleporter(

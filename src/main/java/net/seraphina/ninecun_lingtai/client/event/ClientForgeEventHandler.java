@@ -131,13 +131,12 @@ public final class ClientForgeEventHandler {
             ClientTribulationManager.tick();
             ClientPushingMountainsManager.tick();
             ClientStorageRingImmersionManager.tick();
-            ClientSpaceRiftManager.tick();
         }
     }
 
     @SubscribeEvent
     public static void onKeyInput(InputEvent.Key event) {
-        if (ClientSpaceRiftManager.onKeyInput(event.getKey(), event.getAction())) {
+        if (ClientSpaceRiftManager.onKeyInput(event.getKey(), event.getScanCode(), event.getAction())) {
             return;
         }
         if (event.getAction() == GLFW.GLFW_PRESS
@@ -164,13 +163,6 @@ public final class ClientForgeEventHandler {
         if (event.getAction() == GLFW.GLFW_PRESS
                 && (event.getKey() == GLFW.GLFW_KEY_LEFT_CONTROL || event.getKey() == GLFW.GLFW_KEY_RIGHT_CONTROL)) {
             ClientLightFlightManager.onControlPressed();
-        }
-    }
-
-    @SubscribeEvent
-    public static void onMouseButton(InputEvent.MouseButton event) {
-        if (ClientSpaceRiftManager.onMouseButton(event.getButton(), event.getAction())) {
-            event.setCanceled(true);
         }
     }
 
@@ -222,6 +214,9 @@ public final class ClientForgeEventHandler {
             input.forwardImpulse = 0.0F;
             input.jumping = false;
             input.shiftKeyDown = false;
+            return;
+        }
+        if (ClientSpaceRiftManager.handleMovementInput(event.getInput())) {
             return;
         }
         if (ClientSoulRoamingManager.isLocalPlayerSoulRoaming()) {
@@ -286,7 +281,6 @@ public final class ClientForgeEventHandler {
                 event.getWindow().getGuiScaledWidth(),
                 event.getWindow().getGuiScaledHeight()
         );
-        ClientSpaceRiftManager.render(event);
     }
 
     @SubscribeEvent

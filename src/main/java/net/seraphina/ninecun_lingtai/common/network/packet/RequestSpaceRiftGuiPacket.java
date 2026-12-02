@@ -23,7 +23,7 @@ public final class RequestSpaceRiftGuiPacket {
     public static void handle(RequestSpaceRiftGuiPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
         ServerPlayer player = contextSupplier.get().getSender();
         if (player != null) {
-            SpaceRiftManager.sendDimensions(player);
+            SpaceRiftManager.sendScreen(player);
         }
     }
 }
