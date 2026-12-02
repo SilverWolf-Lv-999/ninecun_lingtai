@@ -4,6 +4,7 @@ import com.sun.jna.Function;
 import com.sun.jna.Pointer;
 import com.sun.jna.ptr.IntByReference;
 import cpw.mods.modlauncher.serviceapi.ILaunchPluginService;
+import net.seraphina.ninecun_lingtai.utility.jvm.trans.AccessGuardTransformer;
 import net.seraphina.ninecun_lingtai.utility.jvm.trans.AntiAttachAgentTransformer;
 import net.seraphina.ninecun_lingtai.utility.jvm.trans.AntiModifyByteCodeTransformer;
 import net.seraphina.ninecun_lingtai.utility.jvm.trans.BytecodeRepairTransformer;
@@ -38,6 +39,7 @@ public final class AgentUtility {
     private static volatile boolean agentLoadStarted;
     private static volatile Instrumentation instrumentation;
     private static BytecodeRepairTransformer transformer;
+    private static AccessGuardTransformer accessGuardTransformer;
     private static ReflectiveAccessTransformer reflectiveAccessTransformer;
     private static AntiModifyByteCodeTransformer antiModifyByteCodeTransformer;
     private static AntiAttachAgentTransformer antiAttachAgent;
@@ -97,6 +99,15 @@ public final class AgentUtility {
                 } catch (RuntimeException exception) {
                     reflectiveAccessTransformer = null;
                     LOGGER.error("Could not register the reflective access transformer", exception);
+                }
+            }
+            if (accessGuardTransformer == null) {
+                accessGuardTransformer = new AccessGuardTransformer();
+                try {
+                    agentInstrumentation.addTransformer(accessGuardTransformer, true);
+                } catch (RuntimeException exception) {
+                    accessGuardTransformer = null;
+                    LOGGER.error("Could not register the access guard transformer", exception);
                 }
             }
             if (antiModifyByteCodeTransformer == null) {
@@ -226,7 +237,7 @@ public final class AgentUtility {
     }
 
     private static void retransformLoadedModClasses(Instrumentation agentInstrumentation) {
-        if (reflectiveAccessTransformer == null
+        if ((reflectiveAccessTransformer == null && accessGuardTransformer == null)
                 || !agentInstrumentation.isRetransformClassesSupported()) {
             return;
         }
@@ -252,7 +263,7 @@ public final class AgentUtility {
                         loadedClass.getName(), throwable);
             }
         }
-        LOGGER.info("Registered reflective access guard and retransformed {} external classes",
+        LOGGER.info("Registered external access guards and retransformed {} classes",
                 retransformedClasses);
     }
 
