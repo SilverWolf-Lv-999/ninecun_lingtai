@@ -37,6 +37,7 @@ public final class ReflectiveAccessGuard {
             "net/seraphina/ninecun_lingtai/utility/jvm/ReflectiveAccessGuard";
     static final String[] SAFE_PATH = {
             "mezz.jei.",
+            "net.seraphina.ninecun_lingtai.client.compat.jei.",
             "io.github.seraphina."
     };
 
