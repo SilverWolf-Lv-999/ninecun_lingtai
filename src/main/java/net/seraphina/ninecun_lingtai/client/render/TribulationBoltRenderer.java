@@ -2,6 +2,7 @@ package net.seraphina.ninecun_lingtai.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -32,13 +33,23 @@ public final class TribulationBoltRenderer extends EntityRenderer<ThunderTribula
         long bits = bolt.getUUID().getLeastSignificantBits();
         double angle = (bits & 65535L) * (Math.PI * 2 / 65536.0);
         double reach = 9 + ((bits >>> 16) & 7);
-        return new Vec3(Math.cos(angle) * reach, 31, Math.sin(angle) * reach);
+        double cloudHeight = Minecraft.getInstance().level == null
+                ? 192.33D
+                : Minecraft.getInstance().level.effects().getCloudHeight();
+        if (!Double.isFinite(cloudHeight)) {
+            cloudHeight = bolt.getY() + 31.0D;
+        }
+        return new Vec3(
+                Math.cos(angle) * reach,
+                Math.max(31.0D, cloudHeight + 0.33D - bolt.getY()),
+                Math.sin(angle) * reach
+        );
     }
 
     @Override
     public boolean shouldRender(ThunderTribulationEntity bolt, Frustum frustum, double x, double y, double z) {
         return bolt.shouldRender(x, y, z) && frustum.isVisible(new AABB(bolt.position().add(-27, -1, -27),
-                bolt.position().add(27, 33, 27)));
+                bolt.position().add(27, source(bolt).y + 2.0D, 27)));
     }
 
     @Override

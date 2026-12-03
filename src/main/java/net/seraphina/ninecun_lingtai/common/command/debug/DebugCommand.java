@@ -25,6 +25,7 @@ public final class DebugCommand {
                 .then(NotificationDebugCommand.create())
                 .then(AlchemyDebugCommand.create())
                 .then(BreakthroughAnimationDebugCommand.create())
+                .then(TribulationDebugCommand.create())
                 .then(FunctionDebugCommand.create());
     }
 
@@ -62,6 +63,9 @@ public final class DebugCommand {
         ), false);
         commandSource.sendSuccess(() -> Component.literal(
                 "§ebreakthrough_animation§r：播放凡人→练气、练气→筑基、筑基→金丹或金丹→元婴突破动画"
+        ), false);
+        commandSource.sendSuccess(() -> Component.literal(
+                "§etribulation§r：原地播放金丹→元婴、元婴→化神雷劫"
         ), false);
         commandSource.sendSuccess(() -> Component.literal(
                 "§efunction§r：执行需要4级权限的功能调试效果"

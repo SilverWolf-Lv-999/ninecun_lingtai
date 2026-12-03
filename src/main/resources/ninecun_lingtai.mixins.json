@@ -51,6 +51,7 @@
     "client.AbstractClientPlayerMixin",
     "client.CameraMixin",
     "client.ClientPacketListenerMixin",
+    "client.ClientLevelMixin",
     "client.CreativeModeInventoryScreenFiltersMixin",
     "client.DeathScreenMixin",
     "client.FontStringRenderOutputMixin",

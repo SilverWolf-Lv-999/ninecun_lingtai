@@ -64,19 +64,26 @@ public final class ClientTribulationManager {
     }
 
     public static float getLocalDarkness(float partialTick) {
-        ClientTribulationState state = getLocalState();
         LocalPlayer player = Minecraft.getInstance().player;
-        if (state == null || player == null || !isInsideArea(player, state)) {
+        ClientTribulationState state = player == null ? null : getNearestLocalState(player);
+        if (state == null || player == null) {
             return 0.0F;
         }
         float phaseDarkness = getCloudIntensity(state, partialTick);
         float distanceFactor = 1.0F - Mth.clamp(
-                (float) Math.sqrt(player.distanceToSqr(state.center)) / Math.max(1.0F, state.radius),
+                (float) Math.sqrt(player.distanceToSqr(state.center))
+                        / Math.max(1.0F, state.radius + 16.0F),
                 0.0F,
                 1.0F
         );
         float flash = flash(latestBolt(state), partialTick);
-        return Mth.clamp((1.0F - 0.85F * flash) * phaseDarkness * (0.45F + distanceFactor * 0.55F), 0.0F, 1.0F);
+        return Mth.clamp((1.0F - 0.85F * flash) * phaseDarkness * distanceFactor, 0.0F, 1.0F);
+    }
+
+    public static float getLocalLightningFlash(float partialTick) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        ClientTribulationState state = player == null ? null : getNearestLocalState(player);
+        return state == null ? 0.0F : flash(latestBolt(state), partialTick);
     }
 
     public static void trackBolt(ThunderTribulationEntity bolt) {
@@ -165,14 +172,26 @@ public final class ClientTribulationManager {
         return player == null ? null : STATES.get(player.getUUID());
     }
 
+    private static ClientTribulationState getNearestLocalState(LocalPlayer player) {
+        ClientTribulationState nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (ClientTribulationState state : STATES.values()) {
+            if (!player.level().dimension().location().equals(state.dimension)) {
+                continue;
+            }
+            double distance = player.distanceToSqr(state.center);
+            double maximumDistance = state.radius + 16.0D;
+            if (distance <= maximumDistance * maximumDistance && distance < nearestDistance) {
+                nearest = state;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
     private static boolean isLocalCamera(Entity cameraEntity) {
         LocalPlayer player = Minecraft.getInstance().player;
         return player != null && cameraEntity == player && getLocalState() != null;
-    }
-
-    private static boolean isInsideArea(LocalPlayer player, ClientTribulationState state) {
-        return player.level().dimension().location().equals(state.dimension)
-                && player.distanceToSqr(state.center) <= (state.radius + 16.0D) * (state.radius + 16.0D);
     }
 
     private static float getShake(Entity cameraEntity, float partialTick, float phaseOffset) {

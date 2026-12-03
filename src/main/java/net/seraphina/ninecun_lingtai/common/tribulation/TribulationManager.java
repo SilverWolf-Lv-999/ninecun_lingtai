@@ -57,6 +57,49 @@ public final class TribulationManager {
         return startTribulation(player, targetStage);
     }
 
+    public static StartResult startForDebug(ServerPlayer player, CultivationRealm targetRealm) {
+        if (isInTribulation(player)) {
+            return StartResult.ALREADY_ACTIVE;
+        }
+        if (targetRealm != CultivationRealm.NASCENT_SOUL
+                && targetRealm != CultivationRealm.SPIRIT_TRANSFORMATION) {
+            return StartResult.NOT_REQUIRED;
+        }
+        TribulationType type = targetRealm == CultivationRealm.NASCENT_SOUL
+                ? TribulationType.SIX_NINE
+                : TribulationType.NINE_NINE;
+        float aptitudeScore = PlayerAptitudeData.getSpiritualRoot(player)
+                .flatMap(spiritualRoot -> PlayerAptitudeData.getSoulStrength(player)
+                        .map(soulStrength -> TribulationUtility.getAptitudeScore(
+                                spiritualRoot,
+                                soulStrength
+                        )))
+                .orElse(0.65F);
+        CultivationStage targetStage = new CultivationStage(targetRealm, CultivationStage.MINIMUM_LAYER);
+        TribulationSession session = new TribulationSession(
+                player.getUUID(),
+                type,
+                player.position(),
+                player.level().dimension(),
+                aptitudeScore,
+                TribulationUtility.getStrikeRadius(aptitudeScore),
+                CommonConfig.TRIBULATION_PREPARATION_TICKS.get(),
+                targetStage,
+                TribulationUtility.getRealmStrengthMultiplier(targetRealm)
+        );
+        savedData(player).putSession(session);
+        PlayerMeditationManager.startTribulationMeditating(player);
+        PlayerBehaviorLedgerData.lockSnapshot(player);
+        NotificationUtility.send(
+                player,
+                Component.literal(type.chineseName()),
+                Component.literal("调试雷劫已在原地展开"),
+                20 * 9
+        );
+        ModNetwork.sendTribulationState(player, session);
+        return StartResult.STARTED;
+    }
+
     private static StartResult startTribulation(ServerPlayer player, CultivationStage targetStage) {
         if (isInTribulation(player)) {
             return StartResult.ALREADY_ACTIVE;

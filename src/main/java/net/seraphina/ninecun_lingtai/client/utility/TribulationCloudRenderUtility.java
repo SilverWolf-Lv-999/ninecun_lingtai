@@ -34,10 +34,14 @@ public final class TribulationCloudRenderUtility {
         for (var state : ClientTribulationManager.getStates().values()) {
             if (!state.dimension().equals(level.dimension().location())) continue;
             float progress = ClientTribulationManager.getCloudIntensity(state, partial);
-            float radius = Mth.clamp(state.radius() * 1.45F, 44, 150);
-            Vec3 origin = state.center().add(0, 13, 0);
+            float radius = Mth.clamp(state.radius() * 1.45F, 44.0F, 150.0F) * 3.0F;
+            float cloudHeight = level.effects().getCloudHeight();
+            if (!Float.isFinite(cloudHeight)) {
+                cloudHeight = (float) state.center().y + 13.0F;
+            }
+            Vec3 origin = new Vec3(state.center().x, cloudHeight + 0.33F, state.center().z);
             if (progress <= 0.001F || origin.distanceToSqr(camera) > Mth.square(radius + 128)) continue;
-            Vec3 eye = camera.subtract(origin).multiply(1 / radius, 1.0 / 25.0, 1 / radius);
+            Vec3 eye = camera.subtract(origin).multiply(1 / radius, 1.0 / 65.0, 1 / radius);
             var bolt = ClientTribulationManager.latestBolt(state);
             float flash = ClientTribulationManager.flash(bolt, partial);
             Vec3 source = bolt == null ? Vec3.ZERO : bolt.position().add(TribulationBoltRenderer.source(bolt)).subtract(origin);
@@ -45,11 +49,15 @@ public final class TribulationCloudRenderUtility {
             shader.safeGetUniform("CloudProgress").set(progress);
             shader.safeGetUniform("CloudTime").set((level.getGameTime() % 72000L + partial) / 20.0F);
             shader.safeGetUniform("FlashSource").set((float)source.x / radius, (float)source.z / radius, flash);
-            shader.safeGetUniform("SkyLight").set(level.getSkyDarken(partial));
+            shader.safeGetUniform("SkyLight").set(Math.max(
+                    0.03F,
+                    level.getSkyDarken(partial)
+                            * (1.0F - ClientTribulationManager.getLocalDarkness(partial) * 0.85F)
+            ));
             // AFTER_WEATHER already includes the camera rotation in ModelViewMat.
             Matrix4f matrix = new Matrix4f()
                     .translate((float)(origin.x - camera.x), (float)(origin.y - camera.y), (float)(origin.z - camera.z))
-                    .scale(radius, 25, radius);
+                    .scale(radius, 65.0F, radius);
             drawVolume(shader, matrix, eye);
         }
     }
