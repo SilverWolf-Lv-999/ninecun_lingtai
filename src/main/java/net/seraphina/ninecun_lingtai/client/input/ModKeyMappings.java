@@ -80,4 +80,12 @@ public final class ModKeyMappings {
             GLFW.GLFW_KEY_Z,
             "key.categories." + ModMain.MOD_ID
     );
+
+    public static final KeyMapping SEAL_CARVE = new KeyMapping(
+            "key." + ModMain.MOD_ID + ".seal_carve",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_J,
+            "key.categories." + ModMain.MOD_ID
+    );
 }

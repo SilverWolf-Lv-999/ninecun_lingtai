@@ -102,15 +102,13 @@ public final class SealManager {
         return true;
     }
 
-    // ------------------------------------------------------------------
-    // 潜行右键路由（SealEventHandler 调用）
-    // ------------------------------------------------------------------
-
-    /** @return true = 已消费该次交互 */
-    public static boolean handleSneakUse(ServerPlayer player, InteractionHand hand) {
+    public static void requestScreen(ServerPlayer player) {
+        InteractionHand hand = player.getMainHandItem().isEmpty() && !player.getOffhandItem().isEmpty()
+                ? InteractionHand.OFF_HAND
+                : InteractionHand.MAIN_HAND;
         ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.isEmpty()) {
-            return false;
+            return;
         }
         MinecraftServer server = player.server;
         SealRecord record = getRecord(server, itemStack).orElse(null);
@@ -121,16 +119,14 @@ public final class SealManager {
                 player.displayClientMessage(
                         Component.translatable("message.ninecun_lingtai.seal.residue_not_yours"), true);
             }
-            return true;
+            return;
         }
         if (record != null && !record.layers().isEmpty()
                 && !record.ownerUuid().equals(player.getUUID())) {
             LockGridSessionManager.startCrack(player, hand, record);
-            return true;
+            return;
         }
-        // 自己的物品（或未刻印物品）：开刻印/管理界面
         openCarveScreen(player, hand, record);
-        return true;
     }
 
     private static void openCarveScreen(

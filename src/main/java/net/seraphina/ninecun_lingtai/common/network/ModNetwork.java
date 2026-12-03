@@ -110,6 +110,7 @@ import net.seraphina.ninecun_lingtai.common.network.packet.SyncSoulInjuryPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.SyncMindTrialPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.SubmitResolveChoicePacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.OpenSealCarveScreenPacket;
+import net.seraphina.ninecun_lingtai.common.network.packet.RequestSealCarveScreenPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.SealCarvePacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.SealAlertPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.OpenLockGridPacket;
@@ -1102,6 +1103,15 @@ public final class ModNetwork {
                 .encoder(SubmitResolveChoicePacket::encode)
                 .decoder(SubmitResolveChoicePacket::decode)
                 .consumerMainThread(SubmitResolveChoicePacket::handle)
+                .add();
+        CHANNEL.messageBuilder(
+                        RequestSealCarveScreenPacket.class,
+                        getId(),
+                        NetworkDirection.PLAY_TO_SERVER
+                )
+                .encoder(RequestSealCarveScreenPacket::encode)
+                .decoder(RequestSealCarveScreenPacket::decode)
+                .consumerMainThread(RequestSealCarveScreenPacket::handle)
                 .add();
         CHANNEL.messageBuilder(
                         OpenSealCarveScreenPacket.class,

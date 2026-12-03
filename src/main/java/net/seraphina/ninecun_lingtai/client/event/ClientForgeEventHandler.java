@@ -55,6 +55,8 @@ import net.seraphina.ninecun_lingtai.client.screen.SoulConstellationOverlay;
 import net.seraphina.ninecun_lingtai.client.space.ClientSpaceRiftManager;
 import net.seraphina.ninecun_lingtai.client.utility.SpiritualEnergyHudRenderUtility;
 import net.seraphina.ninecun_lingtai.client.utility.SpiritualEnergyRenderUtility;
+import net.seraphina.ninecun_lingtai.common.network.ModNetwork;
+import net.seraphina.ninecun_lingtai.common.network.packet.RequestSealCarveScreenPacket;
 import net.seraphina.ninecun_lingtai.utility.BookItemUtility;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
@@ -145,6 +147,12 @@ public final class ClientForgeEventHandler {
     @SubscribeEvent
     public static void onKeyInput(InputEvent.Key event) {
         if (ClientSpaceRiftManager.onKeyInput(event.getKey(), event.getScanCode(), event.getAction())) {
+            return;
+        }
+        if (event.getAction() == GLFW.GLFW_PRESS
+                && Minecraft.getInstance().screen == null
+                && ModKeyMappings.SEAL_CARVE.matches(event.getKey(), event.getScanCode())) {
+            ModNetwork.sendToServer(RequestSealCarveScreenPacket.INSTANCE);
             return;
         }
         if (event.getAction() == GLFW.GLFW_PRESS

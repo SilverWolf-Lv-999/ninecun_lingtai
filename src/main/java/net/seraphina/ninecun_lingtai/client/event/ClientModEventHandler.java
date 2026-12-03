@@ -175,6 +175,7 @@ public final class ClientModEventHandler {
         event.register(ModKeyMappings.SOUL_SENSE);
         event.register(ModKeyMappings.SOUL_SENSE_FILTER);
         event.register(ModKeyMappings.SPACE_RIFT);
+        event.register(ModKeyMappings.SEAL_CARVE);
     }
 
     @SubscribeEvent

@@ -25,16 +25,8 @@ public final class SealEventHandler {
 
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        if (player.isShiftKeyDown()) {
-            if (SealManager.handleSneakUse(player, event.getHand())) {
-                event.setCanceled(true);
-            }
-            return;
-        }
-        if (SealManager.blocksUse(player, event.getItemStack())) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && SealManager.blocksUse(player, event.getItemStack())) {
             event.setCanceled(true);
         }
     }
