@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.DistanceManager;
 import net.minecraft.server.level.ServerLevel;
@@ -255,7 +256,12 @@ public final class EntityUtility {
 
     public static void dropFromLootTable(LivingEntity living, DamageSource pDamageSource) {
         ResourceLocation resourcelocation = living.getLootTable();
-        LootTable loottable = living.level().getServer().getLootData().getLootTable(resourcelocation);
+        MinecraftServer server = living.level().getServer();
+        LootTable loottable = null;
+        if (server == null) {
+            return;
+        }
+        loottable = server.getLootData().getLootTable(resourcelocation);
         LootParams.Builder lootparams$builder = (new LootParams.Builder((ServerLevel)living.level())).withParameter(LootContextParams.THIS_ENTITY, living).withParameter(LootContextParams.ORIGIN, living.position()).withParameter(LootContextParams.DAMAGE_SOURCE, pDamageSource).withOptionalParameter(LootContextParams.KILLER_ENTITY, pDamageSource.getEntity()).withOptionalParameter(LootContextParams.DIRECT_KILLER_ENTITY, pDamageSource.getDirectEntity());
         if (living.lastHurtByPlayer != null) {
             lootparams$builder = lootparams$builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, living.lastHurtByPlayer).withLuck(living.lastHurtByPlayer.getLuck());

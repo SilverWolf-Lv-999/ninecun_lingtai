@@ -209,6 +209,15 @@ public final class ThreeThousandRealmManager {
         return this.thisState.getRealm(levelKey.location());
     }
 
+    public synchronized List<ResourceLocation> getManagedRealmIds() {
+        Set<ResourceLocation> realmIds = new LinkedHashSet<>();
+        for (RealmDefinition realmDefinition : this.thisState.getRealms()) {
+            realmIds.add(realmDefinition.getId());
+        }
+        realmIds.addAll(this.thisExternalRealmDefinitions.keySet());
+        return List.copyOf(realmIds);
+    }
+
     public synchronized boolean isManagedRealm(ResourceKey<Level> levelKey) {
         return this.getManagedRealmDefinition(levelKey).isPresent();
     }

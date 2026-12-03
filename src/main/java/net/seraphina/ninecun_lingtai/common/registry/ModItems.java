@@ -1,17 +1,7 @@
 package net.seraphina.ninecun_lingtai.common.registry;
 
 import net.seraphina.ninecun_lingtai.ModMain;
-import net.seraphina.ninecun_lingtai.common.item.AlchemyRecipeItem;
-import net.seraphina.ninecun_lingtai.common.item.BookItem;
-import net.seraphina.ninecun_lingtai.common.item.DaoScrollItem;
-import net.seraphina.ninecun_lingtai.common.item.DregsPillItem;
-import net.seraphina.ninecun_lingtai.common.item.HanSwordItem;
-import net.seraphina.ninecun_lingtai.common.item.ItemFontStyle;
-import net.seraphina.ninecun_lingtai.common.item.PillItem;
-import net.seraphina.ninecun_lingtai.common.item.SpiritualStoneItem;
-import net.seraphina.ninecun_lingtai.common.item.StorageRingItem;
-import net.seraphina.ninecun_lingtai.common.item.StyledBlockItem;
-import net.seraphina.ninecun_lingtai.common.item.TechniqueItem;
+import net.seraphina.ninecun_lingtai.common.item.*;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -57,6 +47,11 @@ public final class ModItems {
     public static final RegistryObject<Item> HAN_SWORD = ITEMS.register(
             "han_sword",
             HanSwordItem::new
+    );
+
+    public static final RegistryObject<Item> KILL_STICK = ITEMS.register(
+            "kill_stick",
+            KillStick::new
     );
 
     public static final RegistryObject<Item> STORAGE_RING = ITEMS.register(

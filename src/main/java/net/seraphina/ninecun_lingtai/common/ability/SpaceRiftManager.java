@@ -19,14 +19,17 @@ import net.seraphina.ninecun_lingtai.common.entity.ability.SpaceRiftEntity;
 import net.seraphina.ninecun_lingtai.common.network.ModNetwork;
 import net.seraphina.ninecun_lingtai.common.network.packet.OpenSpaceRiftGuiPacket;
 import net.seraphina.ninecun_lingtai.common.player.PlayerCultivationData;
+import net.seraphina.ninecun_lingtai.common.realm.ThreeThousandRealmManager;
 import net.seraphina.ninecun_lingtai.common.registry.ModEntityTypes;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = ModMain.MOD_ID)
@@ -39,10 +42,14 @@ public final class SpaceRiftManager {
         if (!canUse(player)) {
             return;
         }
-        List<ResourceLocation> dimensionIds = new ArrayList<>();
+        Set<ResourceLocation> availableDimensionIds = new LinkedHashSet<>();
         for (ServerLevel level : player.server.getAllLevels()) {
-            dimensionIds.add(level.dimension().location());
+            availableDimensionIds.add(level.dimension().location());
         }
+        availableDimensionIds.addAll(
+                ThreeThousandRealmManager.get(player.server).getManagedRealmIds()
+        );
+        List<ResourceLocation> dimensionIds = new ArrayList<>(availableDimensionIds);
         dimensionIds.sort(Comparator.comparing(ResourceLocation::toString));
         SpaceRiftSnapshot snapshot = new SpaceRiftSnapshot(
                 player.serverLevel().dimension().location(),
@@ -56,9 +63,13 @@ public final class SpaceRiftManager {
     }
 
     public static void addWaypoint(ServerPlayer player, SpaceRiftWaypoint waypoint) {
-        if (!canUse(player)
-                || waypoint == null
-                || player.server.getLevel(ResourceKey.create(Registries.DIMENSION, waypoint.dimensionId())) == null) {
+        if (!canUse(player) || waypoint == null) {
+            return;
+        }
+        ResourceKey<Level> targetKey = ResourceKey.create(Registries.DIMENSION, waypoint.dimensionId());
+        boolean available = player.server.getLevel(targetKey) != null
+                || ThreeThousandRealmManager.get(player.server).isManagedRealm(targetKey);
+        if (!available) {
             return;
         }
         if (PlayerSpaceRiftData.add(player, waypoint)) {
@@ -83,7 +94,11 @@ public final class SpaceRiftManager {
         ResourceKey<Level> targetKey = ResourceKey.create(Registries.DIMENSION, targetId);
         ServerLevel targetLevel = player.server.getLevel(targetKey);
         if (targetLevel == null) {
-            return;
+            ThreeThousandRealmManager realmManager = ThreeThousandRealmManager.get(player.server);
+            if (!realmManager.isManagedRealm(targetKey)) {
+                return;
+            }
+            targetLevel = realmManager.getOrLoadManagedRealm(targetId);
         }
         ResourceLocation sourceId = player.serverLevel().dimension().location();
         Vec3 direction = player.getLookAngle().normalize();
