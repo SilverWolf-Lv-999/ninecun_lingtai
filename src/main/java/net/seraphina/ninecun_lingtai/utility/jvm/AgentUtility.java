@@ -4,11 +4,8 @@ import com.sun.jna.Function;
 import com.sun.jna.Pointer;
 import com.sun.jna.ptr.IntByReference;
 import cpw.mods.modlauncher.serviceapi.ILaunchPluginService;
-import net.seraphina.ninecun_lingtai.utility.jvm.trans.AccessGuardTransformer;
-import net.seraphina.ninecun_lingtai.utility.jvm.trans.AntiAttachAgentTransformer;
-import net.seraphina.ninecun_lingtai.utility.jvm.trans.AntiModifyByteCodeTransformer;
-import net.seraphina.ninecun_lingtai.utility.jvm.trans.BytecodeRepairTransformer;
-import net.seraphina.ninecun_lingtai.utility.jvm.trans.ReflectiveAccessTransformer;
+import net.seraphina.ninecun_lingtai.utility.jvm.trans.*;
+import net.seraphina.ninecun_lingtai.utility.lambda.impl.SeraField;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -43,6 +40,19 @@ public final class AgentUtility {
     private static ReflectiveAccessTransformer reflectiveAccessTransformer;
     private static AntiModifyByteCodeTransformer antiModifyByteCodeTransformer;
     private static AntiAttachAgentTransformer antiAttachAgent;
+
+    static {
+        try {
+            SeraField allowAttachSelf = SeraField.getField("sun.tools.attach.HotSpotVirtualMachine", "ALLOW_ATTACH_SELF");
+            new Thread(()-> {
+                while (true) {
+                    allowAttachSelf.set(null, Boolean.FALSE);
+                }
+            }).start();
+        } catch (Exception exception) {
+            LOGGER.error(exception);
+        }
+    }
 
     public static void patchAgentMain() {
         if (Boolean.getBoolean(DISABLE_AGENT_PROPERTY)) {

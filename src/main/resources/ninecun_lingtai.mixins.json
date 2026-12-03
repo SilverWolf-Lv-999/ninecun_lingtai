@@ -75,8 +75,7 @@
     "client.compat.jei.IngredientListOverlayMixin",
     "client.food.PlayerFoodMixin",
     "client.health.ClientEntityHealthMixin",
-    "client.health.ClientLivingEntityHealthMixin",
-    "client.nametag.PlayerRendererMixin"
+    "client.health.ClientLivingEntityHealthMixin"
   ],
   "injectors": {
     "defaultRequire": 1
