@@ -573,7 +573,8 @@ public final class EntityUtility {
 
         @Override
         public void onRemove(@NotNull RemovalReason reason) {
-            if (this.entity instanceof LivingEntity living
+            if (reason != RemovalReason.CHANGED_DIMENSION
+                    && this.entity instanceof LivingEntity living
                     && EntityUtility.hasActiveDefense(living)) {
                 EntityUtility.markRemovalIntercepted(this.entity);
                 EntityUtility.protectEntity(living);

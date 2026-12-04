@@ -34,7 +34,9 @@ public final class MethodAccessGuard {
 
     @ToClass(value = ChunkMap.class, ty = Typer.Method)
     public static void removeEntity(ChunkMap object, Entity pEntity) {
-        if (pEntity instanceof LivingEntity lv && CultivationDefenseUtility.hasActiveDefense(lv)) return;
+        if (pEntity instanceof LivingEntity living
+                && CultivationDefenseUtility.hasActiveDefense(living)
+                && pEntity.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION) return;
 
         if (pEntity instanceof ServerPlayer serverplayer) {
             object.updatePlayerStatus(serverplayer, false);
@@ -54,7 +56,9 @@ public final class MethodAccessGuard {
 
     @ToClass(value = ServerChunkCache.class, ty = Typer.Method)
     public static void removeEntity(ServerChunkCache object, Entity pEntity) {
-        if (pEntity instanceof LivingEntity lv && CultivationDefenseUtility.hasActiveDefense(lv)) return;
+        if (pEntity instanceof LivingEntity living
+                && CultivationDefenseUtility.hasActiveDefense(living)
+                && pEntity.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION) return;
         object.chunkMap.removeEntity(pEntity);
     }
 }

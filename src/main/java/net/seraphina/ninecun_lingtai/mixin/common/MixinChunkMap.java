@@ -25,7 +25,8 @@ public final class MixinChunkMap {
             cancellable = true
     )
     private void removeEntity(Entity pEntity, CallbackInfo ci) {
-        if (pEntity instanceof LivingEntity living && CultivationDefenseUtility.hasActiveDefense(living)) {
+        if (pEntity instanceof LivingEntity living && CultivationDefenseUtility.hasActiveDefense(living)
+                && pEntity.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION) {
             EntityUtility.protectEntity(living);
             ci.cancel();
         }

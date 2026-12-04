@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public final class MixinServerChunkCache {
     @Inject(method = "removeEntity", at = @At("HEAD"), cancellable = true)
     private void removeEntity(Entity pEntity, CallbackInfo ci) {
-        if (pEntity instanceof LivingEntity living && CultivationDefenseUtility.hasActiveDefense(living)) {
+        if (pEntity instanceof LivingEntity living && CultivationDefenseUtility.hasActiveDefense(living)
+                && pEntity.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION) {
             EntityUtility.protectEntity(living);
             ci.cancel();
         }

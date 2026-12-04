@@ -5,8 +5,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.seraphina.ninecun_lingtai.utility.CultivationDefenseUtility;
 
-import java.util.function.BiConsumer;
-
 public class MyIObjectLinkedOpenHashMap<V extends Entity> extends Int2ObjectLinkedOpenHashMap<V> {
     @Override
     public V remove(int key) {
@@ -18,11 +16,6 @@ public class MyIObjectLinkedOpenHashMap<V extends Entity> extends Int2ObjectLink
     }
 
     @Override
-    public void forEach(BiConsumer<? super Integer, ? super V> consumer) {
-        super.forEach(consumer);
-    }
-
-    @Override
     public boolean remove(Object key, Object value) {
         if (value instanceof Entity entity && isProtected(entity)) {
             return false;
@@ -30,13 +23,9 @@ public class MyIObjectLinkedOpenHashMap<V extends Entity> extends Int2ObjectLink
         return super.remove(key, value);
     }
 
-    @Override
-    public void clear() {
-        super.clear();
-    }
-
     private static boolean isProtected(Entity entity) {
         return entity instanceof LivingEntity livingEntity
-                && CultivationDefenseUtility.hasActiveDefense(livingEntity);
+                && CultivationDefenseUtility.hasActiveDefense(livingEntity)
+                && entity.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION;
     }
 }

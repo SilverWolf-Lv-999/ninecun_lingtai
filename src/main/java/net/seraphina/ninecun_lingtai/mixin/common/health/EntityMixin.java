@@ -20,6 +20,9 @@ public abstract class EntityMixin {
     @Shadow
     private EntityInLevelCallback levelCallback;
 
+    @Shadow
+    private RemovalReason removalReason;
+
     @Unique
     public boolean ninecunLingtai$protectAlive(boolean original) {
         Entity entity = (Entity) (Object) this;
@@ -29,7 +32,7 @@ public abstract class EntityMixin {
     @Inject(method = "remove(Lnet/minecraft/world/entity/Entity$RemovalReason;)V", at = @At("HEAD"), cancellable = true)
     private void ninecunLingtai$blockRemove(RemovalReason reason, CallbackInfo callbackInfo) {
         Entity entity = (Entity) (Object) this;
-        if (ninecunLingtai$hasActiveDefense(entity)) {
+        if (reason != RemovalReason.CHANGED_DIMENSION && ninecunLingtai$hasActiveDefense(entity)) {
             EntityUtility.markRemovalIntercepted(entity);
             EntityUtility.protectEntity(entity);
             callbackInfo.cancel();
@@ -39,7 +42,7 @@ public abstract class EntityMixin {
     @Inject(method = "setRemoved(Lnet/minecraft/world/entity/Entity$RemovalReason;)V", at = @At("HEAD"), cancellable = true)
     private void ninecunLingtai$blockSetRemoved(RemovalReason reason, CallbackInfo callbackInfo) {
         Entity entity = (Entity) (Object) this;
-        if (ninecunLingtai$hasActiveDefense(entity)) {
+        if (reason != RemovalReason.CHANGED_DIMENSION && ninecunLingtai$hasActiveDefense(entity)) {
             EntityUtility.markRemovalIntercepted(entity);
             EntityUtility.protectEntity(entity);
             callbackInfo.cancel();
@@ -49,7 +52,7 @@ public abstract class EntityMixin {
     @Inject(method = "isRemoved()Z", at = @At("RETURN"), cancellable = true)
     private void ninecunLingtai$protectRemoved(CallbackInfoReturnable<Boolean> callbackInfo) {
         Entity entity = (Entity) (Object) this;
-        if (ninecunLingtai$hasActiveDefense(entity)) {
+        if (this.removalReason != RemovalReason.CHANGED_DIMENSION && ninecunLingtai$hasActiveDefense(entity)) {
             callbackInfo.setReturnValue(false);
         }
     }
@@ -63,7 +66,7 @@ public abstract class EntityMixin {
             CallbackInfoReturnable<RemovalReason> callbackInfo
     ) {
         Entity entity = (Entity) (Object) this;
-        if (ninecunLingtai$hasActiveDefense(entity)) {
+        if (this.removalReason != RemovalReason.CHANGED_DIMENSION && ninecunLingtai$hasActiveDefense(entity)) {
             callbackInfo.setReturnValue(null);
         }
     }
