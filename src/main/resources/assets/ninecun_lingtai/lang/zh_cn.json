@@ -712,5 +712,8 @@
   "screen.ninecun_lingtai.dao_title.suffix_value": "%s",
   "screen.ninecun_lingtai.dao_title.preview": "预览",
   "screen.ninecun_lingtai.dao_title.locked": "当前境界尚未解锁道号",
-  "screen.ninecun_lingtai.dao_title.save": "保存道号"
+  "screen.ninecun_lingtai.dao_title.save": "保存道号",
+  "item.ninecun_lingtai.kill_stick": "击杀手杖",
+  "chat.ninecun_lingtai.debug.killed_player": "Debug物品是不被允许合成的",
+  "watermaker.ninecun_lingtai.watermaker": "九寸灵台"
 }

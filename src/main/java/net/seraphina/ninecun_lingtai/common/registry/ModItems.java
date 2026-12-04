@@ -51,7 +51,7 @@ public final class ModItems {
 
     public static final RegistryObject<Item> KILL_STICK = ITEMS.register(
             "kill_stick",
-            KillStick::new
+            KillStickItem::new
     );
 
     public static final RegistryObject<Item> STORAGE_RING = ITEMS.register(

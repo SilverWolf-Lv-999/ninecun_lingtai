@@ -23,20 +23,21 @@ public final class MixinServerEntityCallbacks {
         }
     }
 
-    @Inject(
-            method = "onDestroyed(Ljava/lang/Object;)V",
-            at = @At("HEAD"),
-            cancellable = true)
-    private void onDestroyed(Object par1, CallbackInfo ci) {
-        if (par1 instanceof LivingEntity livingEntity && CultivationDefenseUtility.hasActiveDefense(livingEntity)) {
-            EntityUtility.protectEntity(livingEntity);
-            ci.cancel();
-        }
-    }
+//    @Inject(
+//            method = "onDestroyed(Ljava/lang/Object;)V",
+//            at = @At("HEAD"),
+//            cancellable = true)
+//    private void onDestroyed(Object par1, CallbackInfo ci) {
+//        if (par1 instanceof LivingEntity livingEntity && CultivationDefenseUtility.hasActiveDefense(livingEntity)) {
+//            EntityUtility.protectEntity(livingEntity);
+//            ci.cancel();
+//        }
+//    }
 
     @Inject(
             method = "onTrackingEnd(Lnet/minecraft/world/entity/Entity;)V",
-            at = @At("HEAD")
+            at = @At("HEAD"),
+            cancellable = true
     )
     private void onTE(Entity p_143375_, CallbackInfo ci) {
         if (p_143375_ instanceof LivingEntity livingEntity && CultivationDefenseUtility.hasActiveDefense(livingEntity)) {

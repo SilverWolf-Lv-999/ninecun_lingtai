@@ -7,6 +7,8 @@ import it.unimi.dsi.fastutil.objects.ObjectSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -59,6 +61,12 @@ public final class EntityUtility {
             SoundEvents.PLAYER_DEATH,
             SoundEvents.PLAYER_HURT_DROWN
     };
+
+    public static void sendChat(ServerPlayer serverPlayer, Component component) {
+        MutableComponent neo = Component.literal("[");
+        neo.append(Component.translatable("watermaker.ninecun_lingtai.watermaker")).append("] ").append(component);
+        serverPlayer.sendSystemMessage(neo, false);
+    }
 
     public static boolean isBadSound(SoundEvent pSound) {
         boolean has = false;

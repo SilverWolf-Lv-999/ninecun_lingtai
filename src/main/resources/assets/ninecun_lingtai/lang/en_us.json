@@ -19,6 +19,7 @@
   "item.ninecun_lingtai.spiritual_stone": "Spiritual Stone",
   "item.ninecun_lingtai.dao_scroll": "Dao Scroll",
   "item.ninecun_lingtai.book": "Book",
+  "item.ninecun_lingtai.kill_stick": "Kill Stick",
   "item.ninecun_lingtai.han_sword": "Han Sword",
   "item.ninecun_lingtai.storage_ring": "Storage Ring",
   "tooltip.ninecun_lingtai.storage_ring": "A bound pocket of space",
@@ -712,5 +713,7 @@
   "screen.ninecun_lingtai.dao_title.suffix_value": "%s",
   "screen.ninecun_lingtai.dao_title.preview": "Preview",
   "screen.ninecun_lingtai.dao_title.locked": "Dao title is not unlocked at the current realm",
-  "screen.ninecun_lingtai.dao_title.save": "Save dao title"
+  "screen.ninecun_lingtai.dao_title.save": "Save dao title",
+  "chat.ninecun_lingtai.debug.killed_player" : "Debug items cannot be crafted",
+  "watermaker.ninecun_lingtai.watermaker" : "Ninecun Lingtai"
 }
