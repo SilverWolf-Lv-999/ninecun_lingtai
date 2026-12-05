@@ -693,6 +693,8 @@
   "message.ninecun_lingtai.death.burn_nascent_done": "The nascent soul burns away in golden light — you live, at the cost of an entire major realm",
   "key.ninecun_lingtai.space_rift": "Tear Space",
   "screen.ninecun_lingtai.space_rift.title": "Space Rift",
+  "screen.ninecun_lingtai.space_rift.subtitle": "Spirit Transformation · Across the Void",
+  "screen.ninecun_lingtai.space_rift.hint": "Set a destination or recall a waypoint",
   "screen.ninecun_lingtai.space_rift.x": "X coordinate",
   "screen.ninecun_lingtai.space_rift.y": "Y coordinate",
   "screen.ninecun_lingtai.space_rift.z": "Z coordinate",

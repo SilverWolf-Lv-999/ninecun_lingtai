@@ -1,6 +1,7 @@
 package net.seraphina.ninecun_lingtai.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -12,9 +13,15 @@ import net.minecraft.client.player.Input;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.seraphina.ninecun_lingtai.client.animation.InkTransition;
+import net.seraphina.ninecun_lingtai.client.render.ink.InkScreenRenderer;
+import net.seraphina.ninecun_lingtai.client.screen.lingtai.widget.InkButton;
+import net.seraphina.ninecun_lingtai.client.screen.lingtai.widget.InkEditBox;
+import net.seraphina.ninecun_lingtai.client.utility.InkGuiUtility;
 import net.seraphina.ninecun_lingtai.common.ability.PlayerSpaceRiftData;
 import net.seraphina.ninecun_lingtai.common.ability.SpaceRiftSnapshot;
 import net.seraphina.ninecun_lingtai.common.ability.SpaceRiftWaypoint;
+import net.seraphina.ninecun_lingtai.common.config.ClientConfig;
 import net.seraphina.ninecun_lingtai.common.network.ModNetwork;
 import net.seraphina.ninecun_lingtai.common.network.packet.CreateSpaceRiftPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.DeleteSpaceRiftWaypointPacket;
@@ -25,19 +32,15 @@ import java.util.List;
 import java.util.Locale;
 
 public final class SpaceRiftScreen extends Screen {
-    private static final int PANEL_COLOR = 0xF2181B24;
-    private static final int PANEL_BORDER_COLOR = 0xFF75644D;
-    private static final int ROW_COLOR = 0xD9282C38;
-    private static final int ROW_HOVER_COLOR = 0xE23A3E4A;
-    private static final int ROW_SELECTED_COLOR = 0xE252493A;
-    private static final int PRIMARY_TEXT_COLOR = 0xFFF0E5CA;
-    private static final int SECONDARY_TEXT_COLOR = 0xFFB9B2A4;
-    private static final int MUTED_TEXT_COLOR = 0xFF817D75;
     private static final int ROW_HEIGHT = 34;
     private static final int WIDGET_HEIGHT = 20;
-    private static final int MAXIMUM_PANEL_WIDTH = 360;
-    private static final int MAXIMUM_PANEL_HEIGHT = 300;
 
+    private final InkScreenRenderer renderer = new InkScreenRenderer();
+    private InkTransition transition;
+    private float scale;
+    private float canvasLeft;
+    private float canvasTop;
+    private boolean closeRequested;
     private SpaceRiftSnapshot thisSnapshot;
     private ResourceLocation thisSelectedDimensionId;
     private EditBox thisXBox;
@@ -54,8 +57,6 @@ public final class SpaceRiftScreen extends Screen {
     private boolean thisWaypointMode;
     private int thisSelectedWaypointIndex = -1;
     private int thisScrollRow;
-    private int thisPanelLeft;
-    private int thisPanelTop;
     private int thisPanelWidth;
     private int thisPanelHeight;
     private int thisListTop;
@@ -70,6 +71,13 @@ public final class SpaceRiftScreen extends Screen {
 
     @Override
     protected void init() {
+        this.font = InkGuiUtility.getFont();
+        this.scale = Math.min(1.0F, Math.min(this.width * 0.74F / 360.0F, this.height * 0.66F / 300.0F));
+        this.canvasLeft = (this.width - 360 * this.scale) * 0.5F;
+        this.canvasTop = (this.height - 300 * this.scale) * 0.5F;
+        if (this.transition == null) {
+            this.transition = new InkTransition(Util.getMillis(), ClientConfig.INK_ANIMATION_DURATION_SCALE.get());
+        }
         String previousX = this.thisXBox == null
                 ? formatCoordinate(this.thisSnapshot.currentX())
                 : this.thisXBox.getValue();
@@ -79,78 +87,70 @@ public final class SpaceRiftScreen extends Screen {
         String previousZ = this.thisZBox == null
                 ? formatCoordinate(this.thisSnapshot.currentZ())
                 : this.thisZBox.getValue();
-        this.thisPanelWidth = Math.min(MAXIMUM_PANEL_WIDTH, Math.max(280, this.width - 20));
-        this.thisPanelHeight = Math.min(MAXIMUM_PANEL_HEIGHT, Math.max(230, this.height - 20));
-        this.thisPanelLeft = (this.width - this.thisPanelWidth) / 2;
-        this.thisPanelTop = (this.height - this.thisPanelHeight) / 2;
+        this.thisPanelWidth = 360;
+        this.thisPanelHeight = 300;
         int fieldGap = 6;
         int fieldWidth = (this.thisPanelWidth - 20 - fieldGap * 2) / 3;
-        int fieldTop = this.thisPanelTop + 52;
+        int fieldTop = 52;
 
-        this.thisXBox = this.addCoordinateBox(fieldWidth, this.thisPanelLeft + 10, fieldTop, previousX, "x");
+        this.thisXBox = this.addCoordinateBox(fieldWidth, 10, fieldTop, previousX, "x");
         this.thisYBox = this.addCoordinateBox(
                 fieldWidth,
-                this.thisPanelLeft + 10 + fieldWidth + fieldGap,
+                10 + fieldWidth + fieldGap,
                 fieldTop,
                 previousY,
                 "y"
         );
         this.thisZBox = this.addCoordinateBox(
                 fieldWidth,
-                this.thisPanelLeft + 10 + (fieldWidth + fieldGap) * 2,
+                10 + (fieldWidth + fieldGap) * 2,
                 fieldTop,
                 previousZ,
                 "z"
         );
         this.thisDimensionButton = Button.builder(dimensionLabel(), button -> cycleDimension())
-                .bounds(this.thisPanelLeft + 10, this.thisPanelTop + 96, this.thisPanelWidth - 20, WIDGET_HEIGHT)
-                .build();
+                .bounds(10, 96, this.thisPanelWidth - 20, WIDGET_HEIGHT)
+                .build(InkButton::new);
         this.addRenderableWidget(this.thisDimensionButton);
 
-        int footerTop = this.thisPanelTop + this.thisPanelHeight - 26;
+        int footerTop = this.thisPanelHeight - 26;
         int buttonGap = 4;
         int mainButtonWidth = (this.thisPanelWidth - 20 - buttonGap * 2) / 3;
         int waypointButtonWidth = (this.thisPanelWidth - 20 - buttonGap * 3) / 4;
         this.thisInstantButton = Button.builder(
                         Component.translatable("screen.ninecun_lingtai.space_rift.instant"),
-                        button -> {
-                            this.thisWaypointMode = true;
-                            updateWidgetState();
-                        }
+                        button -> switchPage()
                 )
-                .bounds(this.thisPanelLeft + 10, footerTop, mainButtonWidth, WIDGET_HEIGHT)
-                .build();
+                .bounds(10, footerTop, mainButtonWidth, WIDGET_HEIGHT)
+                .build(InkButton::new);
         this.thisOpenButton = Button.builder(
                         Component.translatable("screen.ninecun_lingtai.space_rift.create"),
                         button -> createFromFields()
                 )
                 .bounds(
-                        this.thisPanelLeft + 10 + mainButtonWidth + buttonGap,
+                        10 + mainButtonWidth + buttonGap,
                         footerTop,
                         mainButtonWidth,
                         WIDGET_HEIGHT
                 )
-                .build();
+                .build(InkButton::new);
         this.thisCloseButton = Button.builder(
                         Component.translatable("screen.ninecun_lingtai.close"),
                         button -> onClose()
                 )
                 .bounds(
-                        this.thisPanelLeft + 10 + (mainButtonWidth + buttonGap) * 2,
+                        10 + (mainButtonWidth + buttonGap) * 2,
                         footerTop,
                         mainButtonWidth,
                         WIDGET_HEIGHT
                 )
-                .build();
+                .build(InkButton::new);
         this.thisBackButton = Button.builder(
                         Component.translatable("screen.ninecun_lingtai.space_rift.back"),
-                        button -> {
-                            this.thisWaypointMode = false;
-                            updateWidgetState();
-                        }
+                        button -> switchPage()
                 )
-                .bounds(this.thisPanelLeft + 10, footerTop, waypointButtonWidth, WIDGET_HEIGHT)
-                .build();
+                .bounds(10, footerTop, waypointButtonWidth, WIDGET_HEIGHT)
+                .build(InkButton::new);
         this.thisAddButton = Button.builder(
                         Component.translatable("screen.ninecun_lingtai.space_rift.add"),
                         button -> {
@@ -161,12 +161,12 @@ public final class SpaceRiftScreen extends Screen {
                         }
                 )
                 .bounds(
-                        this.thisPanelLeft + 10 + waypointButtonWidth + buttonGap,
+                        10 + waypointButtonWidth + buttonGap,
                         footerTop,
                         waypointButtonWidth,
                         WIDGET_HEIGHT
                 )
-                .build();
+                .build(InkButton::new);
         this.thisDeleteButton = Button.builder(
                         Component.translatable("screen.ninecun_lingtai.space_rift.delete"),
                         button -> {
@@ -177,12 +177,12 @@ public final class SpaceRiftScreen extends Screen {
                         }
                 )
                 .bounds(
-                        this.thisPanelLeft + 10 + (waypointButtonWidth + buttonGap) * 2,
+                        10 + (waypointButtonWidth + buttonGap) * 2,
                         footerTop,
                         waypointButtonWidth,
                         WIDGET_HEIGHT
                 )
-                .build();
+                .build(InkButton::new);
         this.thisOpenWaypointButton = Button.builder(
                         Component.translatable("screen.ninecun_lingtai.space_rift.open_waypoint"),
                         button -> {
@@ -194,12 +194,12 @@ public final class SpaceRiftScreen extends Screen {
                         }
                 )
                 .bounds(
-                        this.thisPanelLeft + 10 + (waypointButtonWidth + buttonGap) * 3,
+                        10 + (waypointButtonWidth + buttonGap) * 3,
                         footerTop,
                         waypointButtonWidth,
                         WIDGET_HEIGHT
                 )
-                .build();
+                .build(InkButton::new);
         this.addRenderableWidget(this.thisInstantButton);
         this.addRenderableWidget(this.thisOpenButton);
         this.addRenderableWidget(this.thisCloseButton);
@@ -207,7 +207,7 @@ public final class SpaceRiftScreen extends Screen {
         this.addRenderableWidget(this.thisAddButton);
         this.addRenderableWidget(this.thisDeleteButton);
         this.addRenderableWidget(this.thisOpenWaypointButton);
-        this.thisListTop = this.thisPanelTop + 126;
+        this.thisListTop = 126;
         this.thisListBottom = footerTop - 5;
         this.thisVisibleRows = Math.max(1, (this.thisListBottom - this.thisListTop) / ROW_HEIGHT);
         updateWidgetState();
@@ -221,62 +221,104 @@ public final class SpaceRiftScreen extends Screen {
         this.thisZBox.tick();
     }
 
+    private void switchPage() {
+        if (this.closeRequested || this.transition.phase() != 0) {
+            return;
+        }
+        this.setDragging(false);
+        this.transition.start(2, Util.getMillis(), ClientConfig.INK_ANIMATION_DURATION_SCALE.get());
+    }
+
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        int panelRight = this.thisPanelLeft + this.thisPanelWidth;
-        int panelBottom = this.thisPanelTop + this.thisPanelHeight;
-        guiGraphics.fill(this.thisPanelLeft, this.thisPanelTop, panelRight, panelBottom, PANEL_BORDER_COLOR);
-        guiGraphics.fill(
-                this.thisPanelLeft + 1,
-                this.thisPanelTop + 1,
-                panelRight - 1,
-                panelBottom - 1,
-                PANEL_COLOR
-        );
-        guiGraphics.drawCenteredString(
-                this.font,
-                this.title,
-                this.width / 2,
-                this.thisPanelTop + 8,
-                PRIMARY_TEXT_COLOR
-        );
-        guiGraphics.drawString(
-                this.font,
-                Component.translatable("screen.ninecun_lingtai.space_rift.x"),
-                this.thisXBox.getX(),
-                this.thisXBox.getY() - 11,
-                SECONDARY_TEXT_COLOR,
-                false
-        );
-        guiGraphics.drawString(
-                this.font,
-                Component.translatable("screen.ninecun_lingtai.space_rift.y"),
-                this.thisYBox.getX(),
-                this.thisYBox.getY() - 11,
-                SECONDARY_TEXT_COLOR,
-                false
-        );
-        guiGraphics.drawString(
-                this.font,
-                Component.translatable("screen.ninecun_lingtai.space_rift.z"),
-                this.thisZBox.getX(),
-                this.thisZBox.getY() - 11,
-                SECONDARY_TEXT_COLOR,
-                false
-        );
-        guiGraphics.drawString(
-                this.font,
-                Component.translatable("screen.ninecun_lingtai.space_rift.dimension"),
-                this.thisPanelLeft + 10,
-                this.thisDimensionButton.getY() - 11,
-                SECONDARY_TEXT_COLOR,
-                false
-        );
-        if (this.thisWaypointMode) {
-            renderWaypointList(guiGraphics, mouseX, mouseY);
+        long now = Util.getMillis();
+        if (this.transition.crossMidpoint(now)) {
+            this.thisWaypointMode = !this.thisWaypointMode;
+            this.setFocused(null);
+            updateWidgetState();
         }
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        int phase = this.transition.phase();
+        float progress = this.transition.progress(now);
+        if (this.transition.finish(now)) {
+            if (phase == 3) {
+                this.minecraft.setScreen(null);
+                return;
+            }
+            if (this.closeRequested) {
+                this.transition.start(3, now, ClientConfig.INK_ANIMATION_DURATION_SCALE.get());
+            }
+            phase = this.transition.phase();
+            progress = this.transition.progress(now);
+        }
+        if (phase != 0 || this.closeRequested) {
+            mouseX = -1000;
+            mouseY = -1000;
+        } else {
+            mouseX = (int) ((mouseX - this.canvasLeft) / this.scale);
+            mouseY = (int) ((mouseY - this.canvasTop) / this.scale);
+        }
+        this.renderer.begin(guiGraphics);
+        guiGraphics.pose().pushPose();
+        try {
+            this.renderer.drawInk(guiGraphics, this.width, this.height, now,
+                    this.canvasLeft / this.width, this.canvasTop / this.height,
+                    this.thisPanelWidth * this.scale / this.width, this.thisPanelHeight * this.scale / this.height);
+            guiGraphics.pose().translate(this.canvasLeft, this.canvasTop, 0);
+            guiGraphics.pose().scale(this.scale, this.scale, 1);
+            guiGraphics.drawCenteredString(this.font, this.title, this.thisPanelWidth / 2, 5, 0xFFF5F5F0);
+            guiGraphics.drawCenteredString(this.font,
+                    Component.translatable("screen.ninecun_lingtai.space_rift.subtitle"),
+                    this.thisPanelWidth / 2, 21, 0xFFB3B8B0);
+            InkGuiUtility.drawBrush(guiGraphics, 10, 33, this.thisPanelWidth - 10, 35, 0x38FFFFFF);
+            guiGraphics.drawString(
+                    this.font,
+                    Component.translatable("screen.ninecun_lingtai.space_rift.x"),
+                    this.thisXBox.getX(),
+                    this.thisXBox.getY() - 11,
+                    0xFFB3B8B0,
+                    false
+            );
+            guiGraphics.drawString(
+                    this.font,
+                    Component.translatable("screen.ninecun_lingtai.space_rift.y"),
+                    this.thisYBox.getX(),
+                    this.thisYBox.getY() - 11,
+                    0xFFB3B8B0,
+                    false
+            );
+            guiGraphics.drawString(
+                    this.font,
+                    Component.translatable("screen.ninecun_lingtai.space_rift.z"),
+                    this.thisZBox.getX(),
+                    this.thisZBox.getY() - 11,
+                    0xFFB3B8B0,
+                    false
+            );
+            guiGraphics.drawString(
+                    this.font,
+                    Component.translatable("screen.ninecun_lingtai.space_rift.dimension"),
+                    10,
+                    this.thisDimensionButton.getY() - 11,
+                    0xFFB3B8B0,
+                    false
+            );
+            if (this.thisWaypointMode) {
+                renderWaypointList(guiGraphics, mouseX, mouseY);
+            } else {
+                InkGuiUtility.drawBrush(guiGraphics, 156, 151, 204, 194, 0x18FFFFFF);
+                guiGraphics.drawCenteredString(this.font, Component.literal("虚"), 180, 166, 0xFFF5F5F0);
+                guiGraphics.drawCenteredString(this.font,
+                        Component.translatable("screen.ninecun_lingtai.space_rift.hint"),
+                        this.thisPanelWidth / 2, 213, 0xFFB3B8B0);
+            }
+            super.render(guiGraphics, mouseX, mouseY, partialTick);
+        } finally {
+            guiGraphics.pose().popPose();
+            this.renderer.end(guiGraphics, this.width, this.height, phase, progress,
+                    this.canvasLeft / this.width, (this.canvasTop + this.thisListTop * this.scale) / this.height,
+                    this.thisPanelWidth * this.scale / this.width,
+                    (this.thisPanelHeight - this.thisListTop) * this.scale / this.height);
+        }
     }
 
     private void renderWaypointList(GuiGraphics guiGraphics, int mouseX, int mouseY) {
@@ -285,19 +327,19 @@ public final class SpaceRiftScreen extends Screen {
             guiGraphics.drawCenteredString(
                     this.font,
                     Component.translatable("screen.ninecun_lingtai.space_rift.empty"),
-                    this.width / 2,
+                    this.thisPanelWidth / 2,
                     this.thisListTop + 14,
-                    MUTED_TEXT_COLOR
+                    0xFF8B9188
             );
             return;
         }
         int maximumScrollRow = Math.max(0, waypoints.size() - this.thisVisibleRows);
         this.thisScrollRow = Mth.clamp(this.thisScrollRow, 0, maximumScrollRow);
         guiGraphics.enableScissor(
-                this.thisPanelLeft + 8,
-                this.thisListTop,
-                this.thisPanelLeft + this.thisPanelWidth - 8,
-                this.thisListBottom
+                (int) Math.floor(this.canvasLeft + 8 * this.scale),
+                (int) Math.floor(this.canvasTop + this.thisListTop * this.scale),
+                (int) Math.ceil(this.canvasLeft + (this.thisPanelWidth - 8) * this.scale),
+                (int) Math.ceil(this.canvasTop + this.thisListBottom * this.scale)
         );
         for (int visibleRow = 0; visibleRow < this.thisVisibleRows; visibleRow++) {
             int waypointIndex = this.thisScrollRow + visibleRow;
@@ -306,51 +348,68 @@ public final class SpaceRiftScreen extends Screen {
             }
             SpaceRiftWaypoint waypoint = waypoints.get(waypointIndex);
             int rowTop = this.thisListTop + visibleRow * ROW_HEIGHT;
-            boolean hovered = mouseX >= this.thisPanelLeft + 10
-                    && mouseX < this.thisPanelLeft + this.thisPanelWidth - 10
+            boolean hovered = mouseX >= 10
+                    && mouseX < this.thisPanelWidth - 10
                     && mouseY >= rowTop
                     && mouseY < rowTop + ROW_HEIGHT - 3;
-            int rowColor = waypointIndex == this.thisSelectedWaypointIndex
-                    ? ROW_SELECTED_COLOR
-                    : (hovered ? ROW_HOVER_COLOR : ROW_COLOR);
-            guiGraphics.fill(
-                    this.thisPanelLeft + 10,
+            boolean selected = waypointIndex == this.thisSelectedWaypointIndex;
+            InkGuiUtility.drawBrush(guiGraphics,
+                    10,
                     rowTop,
-                    this.thisPanelLeft + this.thisPanelWidth - 10,
+                    this.thisPanelWidth - 10,
                     rowTop + ROW_HEIGHT - 3,
-                    rowColor
+                    selected ? 0x28FFFFFF : hovered ? 0x18FFFFFF : 0x08FFFFFF
             );
+            if (selected) {
+                InkGuiUtility.drawBrush(guiGraphics, 10, rowTop + 5, 13, rowTop + ROW_HEIGHT - 8, 0xD8FFFFFF);
+            }
             guiGraphics.drawString(
                     this.font,
                     truncate(waypoint.dimensionId().toString(), this.thisPanelWidth - 34),
-                    this.thisPanelLeft + 17,
+                    17,
                     rowTop + 5,
-                    PRIMARY_TEXT_COLOR,
+                    selected ? 0xFFFFFFFF : 0xFFAAAEA6,
                     false
             );
             guiGraphics.drawString(
                     this.font,
                     formatWaypoint(waypoint),
-                    this.thisPanelLeft + 17,
+                    17,
                     rowTop + 18,
-                    MUTED_TEXT_COLOR,
+                    0xFF8B9188,
                     false
             );
         }
         guiGraphics.disableScissor();
+        if (maximumScrollRow > 0) {
+            int trackHeight = this.thisVisibleRows * ROW_HEIGHT - 3;
+            int thumbHeight = Math.max(12, trackHeight * this.thisVisibleRows / waypoints.size());
+            int thumbTop = this.thisListTop + (trackHeight - thumbHeight) * this.thisScrollRow / maximumScrollRow;
+            InkGuiUtility.drawBrush(guiGraphics, this.thisPanelWidth - 6, this.thisListTop,
+                    this.thisPanelWidth - 4, this.thisListTop + trackHeight, 0x28FFFFFF);
+            InkGuiUtility.drawBrush(guiGraphics, this.thisPanelWidth - 6, thumbTop,
+                    this.thisPanelWidth - 4, thumbTop + thumbHeight, 0xA0FFFFFF);
+        }
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (this.closeRequested || this.transition.phase() != 0) {
+            return true;
+        }
+        mouseX = (mouseX - this.canvasLeft) / this.scale;
+        mouseY = (mouseY - this.canvasTop) / this.scale;
         if (this.thisWaypointMode
                 && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
-                && mouseX >= this.thisPanelLeft + 10
-                && mouseX < this.thisPanelLeft + this.thisPanelWidth - 10
+                && mouseX >= 10
+                && mouseX < this.thisPanelWidth - 10
                 && mouseY >= this.thisListTop
                 && mouseY < this.thisListBottom) {
             int visibleRow = ((int) mouseY - this.thisListTop) / ROW_HEIGHT;
             int waypointIndex = this.thisScrollRow + visibleRow;
-            if (waypointIndex >= 0 && waypointIndex < this.thisSnapshot.waypoints().size()) {
+            if (visibleRow < this.thisVisibleRows && waypointIndex >= 0
+                    && waypointIndex < this.thisSnapshot.waypoints().size()
+                    && mouseY < this.thisListTop + visibleRow * ROW_HEIGHT + ROW_HEIGHT - 3) {
                 this.thisSelectedWaypointIndex = waypointIndex;
                 SpaceRiftWaypoint waypoint = this.thisSnapshot.waypoints().get(waypointIndex);
                 this.thisSelectedDimensionId = waypoint.dimensionId();
@@ -366,9 +425,14 @@ public final class SpaceRiftScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (this.closeRequested || this.transition.phase() != 0) {
+            return true;
+        }
+        mouseX = (mouseX - this.canvasLeft) / this.scale;
+        mouseY = (mouseY - this.canvasTop) / this.scale;
         if (!this.thisWaypointMode
-                || mouseX < this.thisPanelLeft + 10
-                || mouseX >= this.thisPanelLeft + this.thisPanelWidth - 10
+                || mouseX < 10
+                || mouseX >= this.thisPanelWidth - 10
                 || mouseY < this.thisListTop
                 || mouseY >= this.thisListBottom) {
             return super.mouseScrolled(mouseX, mouseY, delta);
@@ -400,6 +464,51 @@ public final class SpaceRiftScreen extends Screen {
         updateWidgetState();
     }
 
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return super.mouseReleased((mouseX - this.canvasLeft) / this.scale,
+                (mouseY - this.canvasTop) / this.scale, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        return !this.closeRequested && this.transition.phase() == 0
+                && super.mouseDragged((mouseX - this.canvasLeft) / this.scale,
+                (mouseY - this.canvasTop) / this.scale, button, dragX / this.scale, dragY / this.scale);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            this.onClose();
+            return true;
+        }
+        return this.closeRequested || this.transition.phase() != 0
+                || super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        return !this.closeRequested && this.transition.phase() == 0 && super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
+    public void onClose() {
+        if (this.closeRequested) {
+            return;
+        }
+        this.closeRequested = true;
+        this.setDragging(false);
+        if (this.transition.phase() == 0) {
+            this.transition.start(3, Util.getMillis(), ClientConfig.INK_ANIMATION_DURATION_SCALE.get());
+        }
+    }
+
+    @Override
+    public void removed() {
+        this.renderer.close();
+    }
+
     private void updateWidgetState() {
         if (this.thisDimensionButton == null) {
             return;
@@ -428,7 +537,7 @@ public final class SpaceRiftScreen extends Screen {
     }
 
     private EditBox addCoordinateBox(int fieldWidth, int x, int y, String value, String axis) {
-        EditBox editBox = new EditBox(
+        EditBox editBox = new InkEditBox(
                 this.font,
                 x,
                 y,
