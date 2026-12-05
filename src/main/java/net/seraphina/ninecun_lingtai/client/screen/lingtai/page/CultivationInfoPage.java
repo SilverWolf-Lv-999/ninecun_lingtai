@@ -1,11 +1,10 @@
-package net.seraphina.ninecun_lingtai.client.screen;
+package net.seraphina.ninecun_lingtai.client.screen.lingtai.page;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.seraphina.ninecun_lingtai.api.aptitude.SpiritualRoot;
 import net.seraphina.ninecun_lingtai.api.cultivation.CultivationStage;
 import net.seraphina.ninecun_lingtai.api.cultivation.CultivationRealm;
 import net.seraphina.ninecun_lingtai.api.element.ElementType;
-import net.seraphina.ninecun_lingtai.client.menu.CultivationInfoMenu;
 import net.seraphina.ninecun_lingtai.client.player.ClientCultivationInfoManager;
 import net.seraphina.ninecun_lingtai.client.player.ClientMeditationManager;
 import net.seraphina.ninecun_lingtai.common.lifespan.LifespanSnapshot;
@@ -14,9 +13,8 @@ import net.seraphina.ninecun_lingtai.utility.ChineseNumberUtility;
 import net.seraphina.ninecun_lingtai.utility.CultivationUtility;
 import net.seraphina.ninecun_lingtai.utility.LifespanUtility;
 import net.seraphina.ninecun_lingtai.utility.SpiritualRootUtility;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.seraphina.ninecun_lingtai.client.utility.InkGuiUtility;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -27,7 +25,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-public final class CultivationInfoScreen extends AbstractContainerScreen<CultivationInfoMenu> {
+public final class CultivationInfoPage extends LingtaiPage {
     private static final int PREFERRED_IMAGE_WIDTH = 286;
     private static final int PREFERRED_IMAGE_HEIGHT = 241;
     private static final int MINIMUM_IMAGE_WIDTH = 230;
@@ -38,13 +36,11 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
     private static final int CARD_GAP = 5;
     private static final int ENERGY_ROW_HEIGHT = 15;
     private static final int REFRESH_INTERVAL_TICKS = 20;
-    private static final int PANEL_COLOR = 0xF2181B24;
-    private static final int PANEL_BORDER_COLOR = 0xFF75644D;
-    private static final int CARD_COLOR = 0xD9282C38;
-    private static final int CARD_BORDER_COLOR = 0xFF4A4D59;
-    private static final int PRIMARY_TEXT_COLOR = 0xFFF0E5CA;
-    private static final int SECONDARY_TEXT_COLOR = 0xFFB9B2A4;
-    private static final int MUTED_TEXT_COLOR = 0xFF817D75;
+    private static final int CARD_COLOR = 0x08FFFFFF;
+    private static final int CARD_BORDER_COLOR = 0x16FFFFFF;
+    private static final int PRIMARY_TEXT_COLOR = 0xFFF5F5F0;
+    private static final int SECONDARY_TEXT_COLOR = 0xFFCFD0CB;
+    private static final int MUTED_TEXT_COLOR = 0xFF999C98;
     private static final List<ElementType> ELEMENT_DISPLAY_ORDER = List.of(
             ElementType.WATER,
             ElementType.WOOD,
@@ -60,10 +56,8 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
     private int maximumScrollOffset;
     private int refreshTicks;
 
-    public CultivationInfoScreen() {
+    public CultivationInfoPage() {
         super(
-                new CultivationInfoMenu(),
-                Minecraft.getInstance().player.getInventory(),
                 Component.literal("九寸灵台")
         );
         this.imageWidth = PREFERRED_IMAGE_WIDTH;
@@ -78,7 +72,7 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
     }
 
     @Override
-    protected void containerTick() {
+    public void tick() {
         this.refreshTicks++;
         if (this.refreshTicks >= REFRESH_INTERVAL_TICKS) {
             this.refreshTicks = 0;
@@ -92,15 +86,6 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
         int panelTop = this.topPos;
         int panelRight = panelLeft + this.imageWidth;
         int panelBottom = panelTop + this.imageHeight;
-        drawBorderedPanel(
-                guiGraphics,
-                panelLeft,
-                panelTop,
-                panelRight,
-                panelBottom,
-                PANEL_COLOR,
-                PANEL_BORDER_COLOR
-        );
 
         drawCenteredFittedText(
                 guiGraphics,
@@ -110,12 +95,12 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
                 this.imageWidth - 28,
                 PRIMARY_TEXT_COLOR
         );
-        guiGraphics.fill(
+        InkGuiUtility.drawBrush(guiGraphics, 
                 panelLeft + 12,
                 panelTop + 24,
                 panelRight - 12,
                 panelTop + 25,
-                0xFF5B4E3C
+                0x30FFFFFF
         );
 
         Optional<PlayerCultivationInfo> cultivationInfo = ClientCultivationInfoManager.getCultivationInfo();
@@ -155,10 +140,6 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-    }
-
-    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (this.maximumScrollOffset <= 0) {
             return super.mouseScrolled(mouseX, mouseY, delta);
@@ -178,7 +159,7 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
             int top
     ) {
         int right = this.leftPos + this.imageWidth - 10;
-        drawBorderedPanel(guiGraphics, left, top, right, top + PROFILE_HEIGHT, CARD_COLOR, CARD_BORDER_COLOR);
+        drawInkPanel(guiGraphics, left, top, right, top + PROFILE_HEIGHT, CARD_COLOR, CARD_BORDER_COLOR);
         Optional<SpiritualRoot> spiritualRoot = cultivationInfo.spiritualRoot();
         String spiritualRootName = spiritualRoot
                 .map(root -> SpiritualRootUtility.getSpiritualRootName(root.elements()))
@@ -245,10 +226,7 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
                 .map(stage -> stage.realm().ordinal() < CultivationRealm.SPIRIT_TRANSFORMATION.ordinal())
                 .orElse(true);
         String auraQualityName = cultivationInfo.auraQuality()
-                .map(quality -> Component.translatableWithFallback(
-                        quality.getLanguageKey(),
-                        quality.getChineseName()
-                ).getString())
+                .map(quality -> quality.getChineseName())
                 .orElse("尚未探明");
         drawFittedText(
                 guiGraphics,
@@ -335,8 +313,8 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
                 );
             } else {
                 for (ElementType element : storedEnergyElements) {
-                    int color = SpiritualRootUtility.getElementColor(element);
-                    guiGraphics.fill(left + 3, contentY + 2, left + 5, contentY + 11, 0xFF000000 | color);
+                    int color = 0xE3E4E0;
+                    InkGuiUtility.drawBrush(guiGraphics, left + 3, contentY + 2, left + 5, contentY + 11, 0xFF000000 | color);
                     String energyText = getEnergyName(element)
                             + "　"
                             + formatEnergy(cultivationInfo.getSpiritualEnergy(element));
@@ -436,9 +414,9 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
             int right,
             int top
     ) {
-        drawBorderedPanel(guiGraphics, left, top, right, top + CARD_HEIGHT, CARD_COLOR, CARD_BORDER_COLOR);
-        int elementColor = SpiritualRootUtility.getElementColor(element);
-        guiGraphics.fill(left + 1, top + 1, left + 4, top + CARD_HEIGHT - 1, 0xFF000000 | elementColor);
+        drawInkPanel(guiGraphics, left, top, right, top + CARD_HEIGHT, CARD_COLOR, CARD_BORDER_COLOR);
+        int elementColor = 0xE3E4E0;
+        InkGuiUtility.drawBrush(guiGraphics, left + 1, top + 1, left + 4, top + CARD_HEIGHT - 1, 0xFF000000 | elementColor);
 
         Optional<CultivationStage> targetStage = getTargetStage(cultivationInfo.cultivationStage());
         String elementName = SpiritualRootUtility.getElementName(element) + "灵根";
@@ -515,14 +493,14 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
             int right,
             int top
     ) {
-        guiGraphics.fill(left, top, right, top + 2, 0xFF161820);
+        InkGuiUtility.drawBrush(guiGraphics, left, top, right, top + 2, 0x24FFFFFF);
         double requiredValue = requiredEnergy.doubleValue();
         double progress = requiredValue <= 0.0D
                 ? 1.0D
                 : Mth.clamp(currentEnergy / requiredValue, 0.0D, 1.0D);
         int progressRight = left + (int) Math.round((right - left) * progress);
         if (progressRight > left) {
-            guiGraphics.fill(left, top, progressRight, top + 2, 0xFF000000 | color);
+            InkGuiUtility.drawBrush(guiGraphics, left, top, progressRight, top + 2, 0xFF000000 | color);
         }
     }
 
@@ -537,13 +515,13 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
             return;
         }
         int trackHeight = viewportBottom - viewportTop;
-        guiGraphics.fill(left, viewportTop, left + 2, viewportBottom, 0xFF2B2D35);
+        InkGuiUtility.drawBrush(guiGraphics, left, viewportTop, left + 2, viewportBottom, 0x24FFFFFF);
         int thumbHeight = Math.max(12, trackHeight * trackHeight / contentHeight);
         int thumbTravel = trackHeight - thumbHeight;
         int thumbTop = viewportTop + (int) Math.round(
                 thumbTravel * this.scrollOffset / this.maximumScrollOffset
         );
-        guiGraphics.fill(left, thumbTop, left + 2, thumbTop + thumbHeight, 0xFF9C8768);
+        InkGuiUtility.drawBrush(guiGraphics, left, thumbTop, left + 2, thumbTop + thumbHeight, 0xFFC9CCC6);
     }
 
     private List<ElementType> getRootElements(PlayerCultivationInfo cultivationInfo) {
@@ -579,7 +557,7 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
                 : SpiritualRootUtility.getElementName(element) + "灵力";
     }
 
-    private void drawBorderedPanel(
+    private void drawInkPanel(
             GuiGraphics guiGraphics,
             int left,
             int top,
@@ -588,8 +566,8 @@ public final class CultivationInfoScreen extends AbstractContainerScreen<Cultiva
             int fillColor,
             int borderColor
     ) {
-        guiGraphics.fill(left, top, right, bottom, borderColor);
-        guiGraphics.fill(left + 1, top + 1, right - 1, bottom - 1, fillColor);
+        InkGuiUtility.drawBrush(guiGraphics, left + 4, bottom - 3, right - 4, bottom, borderColor);
+        InkGuiUtility.drawBrush(guiGraphics, left + 1, top + 1, right - 1, bottom - 1, fillColor);
     }
 
     private void drawCenteredFittedText(

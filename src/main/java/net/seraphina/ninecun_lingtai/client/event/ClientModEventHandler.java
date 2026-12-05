@@ -10,11 +10,6 @@ import net.seraphina.ninecun_lingtai.client.tooltip.BookClientTooltipComponent;
 import net.seraphina.ninecun_lingtai.client.tooltip.BookTooltipComponent;
 import net.seraphina.ninecun_lingtai.client.tooltip.FiveElementWheelClientTooltipComponent;
 import net.seraphina.ninecun_lingtai.client.tooltip.FiveElementWheelTooltipComponent;
-import net.seraphina.ninecun_lingtai.client.inventorytab.CultivationInfoTabRegistrar;
-import net.seraphina.ninecun_lingtai.client.inventorytab.DaoTitleTabRegistrar;
-import net.seraphina.ninecun_lingtai.client.inventorytab.AlchemyRecipeLibraryTabRegistrar;
-import net.seraphina.ninecun_lingtai.client.inventorytab.PlayerValueControlTabRegistrar;
-import net.seraphina.ninecun_lingtai.client.inventorytab.TechniqueLibraryTabRegistrar;
 import net.seraphina.ninecun_lingtai.client.model.BodyDefenseSpellModel;
 import net.seraphina.ninecun_lingtai.client.model.loader.CosmicModelLoader;
 import net.seraphina.ninecun_lingtai.client.model.loader.SeparateTransformsCosmicModelLoader;
@@ -156,16 +151,12 @@ public final class ClientModEventHandler {
             MenuScreens.register(ModMenuTypes.STORAGE_RING.get(), StorageRingScreen::new);
             MeditationAnimationManager.register();
             LightFlightAnimationManager.register();
-            CultivationInfoTabRegistrar.register();
-            DaoTitleTabRegistrar.register();
-            TechniqueLibraryTabRegistrar.register();
-            AlchemyRecipeLibraryTabRegistrar.register();
-            PlayerValueControlTabRegistrar.register();
         });
     }
 
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        event.register(ModKeyMappings.LINGTAI);
         event.register(ModKeyMappings.MEDITATION);
         event.register(ModKeyMappings.PRESSURE);
         event.register(ModKeyMappings.SPELL_SELECTION);
@@ -283,6 +274,7 @@ public final class ClientModEventHandler {
 
     @SubscribeEvent
     public static void onRegisterShaders(RegisterShadersEvent event) throws IOException {
+        net.seraphina.ninecun_lingtai.client.render.ink.InkScreenRenderer.registerShader(event);
         CosmicItemShaders.onRegisterShaders(event);
         VanillaCosmicShaders.onRegisterShaders(event);
         event.registerShader(

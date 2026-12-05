@@ -70,6 +70,7 @@
     "client.MouseHandlerMixin",
     "client.SoundEngineMixin",
     "client.compat.InventoryTabsClientMixin",
+    "client.GuiGraphicsLingtaiMixin",
     "client.compat.badoptimizations.EntityDataCacheMixin",
     "client.compat.jei.BookmarkOverlayMixin",
     "client.compat.jei.GuiEventHandlerMixin",

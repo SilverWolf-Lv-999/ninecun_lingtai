@@ -2,6 +2,8 @@ package net.seraphina.ninecun_lingtai.mixin.client.compat;
 
 import net.seraphina.ninecun_lingtai.client.screen.AlchemyFurnaceScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.seraphina.ninecun_lingtai.client.screen.lingtai.LingtaiScreen;
+import net.seraphina.ninecun_lingtai.client.screen.lingtai.page.LingtaiPage;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,7 +18,7 @@ public abstract class InventoryTabsClientMixin {
             Screen screen,
             CallbackInfoReturnable<Boolean> callbackInfo
     ) {
-        if (screen instanceof AlchemyFurnaceScreen) {
+        if (screen instanceof AlchemyFurnaceScreen || screen instanceof LingtaiScreen || screen instanceof LingtaiPage) {
             callbackInfo.setReturnValue(false);
         }
     }
@@ -26,7 +28,7 @@ public abstract class InventoryTabsClientMixin {
             Screen screen,
             CallbackInfoReturnable<Boolean> callbackInfo
     ) {
-        if (screen instanceof AlchemyFurnaceScreen) {
+        if (screen instanceof AlchemyFurnaceScreen || screen instanceof LingtaiScreen || screen instanceof LingtaiPage) {
             callbackInfo.setReturnValue(false);
         }
     }

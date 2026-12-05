@@ -715,5 +715,18 @@
   "screen.ninecun_lingtai.dao_title.save": "保存道号",
   "item.ninecun_lingtai.kill_stick": "击杀手杖",
   "chat.ninecun_lingtai.debug.killed_player": "Debug物品是不被允许合成的",
-  "watermaker.ninecun_lingtai.watermaker": "九寸灵台"
+  "watermaker.ninecun_lingtai.watermaker": "九寸灵台",
+  "key.ninecun_lingtai.lingtai": "打开灵台",
+  "screen.ninecun_lingtai.lingtai.title": "九 寸 灵 台",
+  "screen.ninecun_lingtai.lingtai.entry": "灵 台",
+  "screen.ninecun_lingtai.lingtai.subtitle": "观心 · 照见",
+  "screen.ninecun_lingtai.lingtai.cultivation": "灵台信息",
+  "screen.ninecun_lingtai.lingtai.dao_title": "道号",
+  "screen.ninecun_lingtai.lingtai.techniques": "功法库",
+  "screen.ninecun_lingtai.lingtai.alchemy": "丹方库",
+  "screen.ninecun_lingtai.lingtai.value_control": "数值控制",
+  "screen.ninecun_lingtai.lingtai.close": "敛 墨",
+  "screen.ninecun_lingtai.lingtai.hint": "点选换页　·　退出键敛墨",
+  "screen.ninecun_lingtai.value_control.adjust_hint": "左键选中　·　滚轮或上下键调节",
+  "screen.ninecun_lingtai.library.no_description": "暂无记述"
 }

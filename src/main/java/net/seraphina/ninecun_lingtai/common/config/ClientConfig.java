@@ -9,6 +9,7 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.DoubleValue COSMIC_SCALE;
     public static final ForgeConfigSpec.DoubleValue COSMIC_SPEED_MULTIPLIER;
     public static final ForgeConfigSpec.ConfigValue<String> WRAPPED_COSMIC_LOCATION;
+    public static final ForgeConfigSpec.DoubleValue INK_ANIMATION_DURATION_SCALE;
     public static final ForgeConfigSpec SPEC;
 
     static {
@@ -27,6 +28,9 @@ public final class ClientConfig {
                 .comment("Texture used by the cosmic item overlay")
                 .define("wrappedTextureLocation", "minecraft:textures/misc/forcefield.png");
         BUILDER.pop();
+        BUILDER.pop();
+        BUILDER.push("lingtai");
+        INK_ANIMATION_DURATION_SCALE = BUILDER.defineInRange("inkAnimationDurationScale", 1.0D, 0.1D, 3.0D);
         BUILDER.pop();
         SPEC = BUILDER.build();
     }

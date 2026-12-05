@@ -8,6 +8,14 @@ import net.minecraftforge.client.settings.KeyModifier;
 import org.lwjgl.glfw.GLFW;
 
 public final class ModKeyMappings {
+    public static final KeyMapping LINGTAI = new KeyMapping(
+            "key.ninecun_lingtai.lingtai",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_I,
+            "key.categories.ninecun_lingtai"
+    );
+
     public static final KeyMapping MEDITATION = new KeyMapping(
             "key." + ModMain.MOD_ID + ".meditation",
             KeyConflictContext.IN_GAME,

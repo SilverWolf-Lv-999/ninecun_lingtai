@@ -1,13 +1,13 @@
-package net.seraphina.ninecun_lingtai.client.screen;
+package net.seraphina.ninecun_lingtai.client.screen.lingtai.page;
 
 import net.seraphina.ninecun_lingtai.api.alchemy.AlchemyRecipeClientData;
-import net.seraphina.ninecun_lingtai.client.menu.AlchemyRecipeLibraryMenu;
 import net.seraphina.ninecun_lingtai.client.player.ClientAlchemyRecipeManager;
+import net.seraphina.ninecun_lingtai.client.screen.AlchemyRecipeReadingScreen;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
+import net.seraphina.ninecun_lingtai.client.utility.InkGuiUtility;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.seraphina.ninecun_lingtai.client.screen.lingtai.widget.InkEditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -17,35 +17,28 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-public final class AlchemyRecipeLibraryScreen extends AbstractContainerScreen<AlchemyRecipeLibraryMenu> {
+public final class AlchemyRecipeLibraryPage extends LingtaiPage {
     private static final int PREFERRED_IMAGE_WIDTH = 320;
     private static final int PREFERRED_IMAGE_HEIGHT = 250;
     private static final int MINIMUM_IMAGE_WIDTH = 250;
     private static final int MINIMUM_IMAGE_HEIGHT = 190;
     private static final int ROW_HEIGHT = 34;
-    private static final int PANEL_COLOR = 0xF2181B24;
-    private static final int PANEL_BORDER_COLOR = 0xFF75644D;
-    private static final int ROW_COLOR = 0xD9282C38;
-    private static final int ROW_HOVER_COLOR = 0xE23A3E4A;
-    private static final int ROW_SELECTED_COLOR = 0xE252493A;
-    private static final int PRIMARY_TEXT_COLOR = 0xFFF0E5CA;
-    private static final int SECONDARY_TEXT_COLOR = 0xFFB9B2A4;
-    private static final int MUTED_TEXT_COLOR = 0xFF817D75;
+    private static final int PRIMARY_TEXT_COLOR = 0xFFF5F5F0;
+    private static final int MUTED_TEXT_COLOR = 0xFF999C98;
     private static final long DOUBLE_CLICK_INTERVAL_MILLIS = 300L;
-    private static final int REFRESH_INTERVAL_TICKS = 20;
 
     private EditBox searchBox;
     private String searchQuery = "";
+    private String cachedQuery;
+    private int cachedRevision = -1;
+    private List<AlchemyRecipeClientData> filteredEntries = List.of();
     private int scrollRow;
-    private int refreshTicks;
     private ResourceLocation selectedRecipeId;
     private ResourceLocation lastClickedRecipeId;
     private long lastClickTime;
 
-    public AlchemyRecipeLibraryScreen() {
+    public AlchemyRecipeLibraryPage() {
         super(
-                new AlchemyRecipeLibraryMenu(),
-                Minecraft.getInstance().player.getInventory(),
                 Component.translatable("screen.ninecun_lingtai.alchemy_recipe_library")
         );
         this.imageWidth = PREFERRED_IMAGE_WIDTH;
@@ -57,7 +50,7 @@ public final class AlchemyRecipeLibraryScreen extends AbstractContainerScreen<Al
         this.imageWidth = Mth.clamp(this.width - 34, MINIMUM_IMAGE_WIDTH, PREFERRED_IMAGE_WIDTH);
         this.imageHeight = Mth.clamp(this.height - 34, MINIMUM_IMAGE_HEIGHT, PREFERRED_IMAGE_HEIGHT);
         super.init();
-        this.searchBox = new EditBox(
+        this.searchBox = new InkEditBox(
                 this.font,
                 this.leftPos + 12,
                 this.topPos + 30,
@@ -74,37 +67,20 @@ public final class AlchemyRecipeLibraryScreen extends AbstractContainerScreen<Al
             this.searchQuery = updatedQuery;
             this.scrollRow = 0;
         });
+        this.searchBox.setBordered(false);
+        this.searchBox.setTextColor(0xFFF5F5F0);
         this.addRenderableWidget(this.searchBox);
     }
 
     @Override
-    protected void containerTick() {
-        this.refreshTicks++;
-        if (this.refreshTicks >= REFRESH_INTERVAL_TICKS) {
-            this.refreshTicks = 0;
-            ClientAlchemyRecipeManager.requestRefresh();
-        }
-    }
-
-    @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         int panelRight = this.leftPos + this.imageWidth;
         int panelBottom = this.topPos + this.imageHeight;
-        guiGraphics.fill(this.leftPos, this.topPos, panelRight, panelBottom, PANEL_COLOR);
-        guiGraphics.renderOutline(
-                this.leftPos,
-                this.topPos,
-                this.imageWidth,
-                this.imageHeight,
-                PANEL_BORDER_COLOR
-        );
         guiGraphics.drawCenteredString(
                 this.font,
                 this.title,
@@ -132,31 +108,26 @@ public final class AlchemyRecipeLibraryScreen extends AbstractContainerScreen<Al
                     && mouseX < panelRight - 10
                     && mouseY >= rowTop
                     && mouseY < rowTop + ROW_HEIGHT - 3;
-            guiGraphics.fill(
-                    this.leftPos + 10,
-                    rowTop,
-                    panelRight - 10,
-                    rowTop + ROW_HEIGHT - 3,
-                    recipe.id().equals(this.selectedRecipeId)
-                            ? ROW_SELECTED_COLOR
-                            : (hovered ? ROW_HOVER_COLOR : ROW_COLOR)
-            );
+            boolean selected = recipe.id().equals(this.selectedRecipeId);
+            InkGuiUtility.drawBrush(guiGraphics, this.leftPos + 10, rowTop, panelRight - 10,
+                    rowTop + ROW_HEIGHT - 3, selected ? 0x1CFFFFFF : hovered ? 0x0EFFFFFF : 0x05FFFFFF);
+            int textColor = selected ? 0xFFFFFFFF : hovered ? 0xFFCCD0C7 : 0xFFAAAEA6;
             drawTrimmedText(
                     guiGraphics,
                     recipe.name(),
                     this.leftPos + 17,
                     rowTop + 5,
                     this.imageWidth - 34,
-                    PRIMARY_TEXT_COLOR
+                    textColor
             );
             String description = normalizeText(recipe.description());
             drawTrimmedText(
                     guiGraphics,
-                    description.isBlank() ? recipe.id().toString() : description,
+                    description.isBlank() ? Component.translatable("screen.ninecun_lingtai.library.no_description").getString() : description,
                     this.leftPos + 17,
                     rowTop + 18,
                     this.imageWidth - 34,
-                    SECONDARY_TEXT_COLOR
+                    selected ? 0xFFE3E6DE : 0xFF92968F
             );
         }
         guiGraphics.disableScissor();
@@ -192,10 +163,6 @@ public final class AlchemyRecipeLibraryScreen extends AbstractContainerScreen<Al
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-    }
-
-    @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT
                 && mouseX >= this.leftPos + 10
@@ -214,7 +181,7 @@ public final class AlchemyRecipeLibraryScreen extends AbstractContainerScreen<Al
                 this.lastClickedRecipeId = recipe.id();
                 this.lastClickTime = clickTime;
                 if (doubleClick && this.minecraft != null) {
-                    this.minecraft.setScreen(new AlchemyRecipeReadingScreen(recipe, this, false));
+                    this.minecraft.setScreen(new AlchemyRecipeReadingScreen(recipe, this.host, false));
                 }
                 return true;
             }
@@ -239,7 +206,13 @@ public final class AlchemyRecipeLibraryScreen extends AbstractContainerScreen<Al
 
     private List<AlchemyRecipeClientData> getFilteredRecipes() {
         String normalizedQuery = this.searchQuery.trim().toLowerCase(Locale.ROOT);
-        return ClientAlchemyRecipeManager.getLearnedRecipes().stream()
+        int revision = ClientAlchemyRecipeManager.getRevision();
+        if (revision == this.cachedRevision && normalizedQuery.equals(this.cachedQuery)) {
+            return this.filteredEntries;
+        }
+        this.cachedRevision = revision;
+        this.cachedQuery = normalizedQuery;
+        this.filteredEntries = ClientAlchemyRecipeManager.getLearnedRecipes().stream()
                 .filter(recipe -> normalizedQuery.isEmpty()
                         || recipe.name().toLowerCase(Locale.ROOT).contains(normalizedQuery)
                         || recipe.description().toLowerCase(Locale.ROOT).contains(normalizedQuery)
@@ -248,6 +221,7 @@ public final class AlchemyRecipeLibraryScreen extends AbstractContainerScreen<Al
                 .sorted(Comparator.comparing(AlchemyRecipeClientData::name)
                         .thenComparing(recipe -> recipe.id().toString()))
                 .toList();
+        return this.filteredEntries;
     }
 
     private void drawTrimmedText(
@@ -283,8 +257,8 @@ public final class AlchemyRecipeLibraryScreen extends AbstractContainerScreen<Al
         int trackHeight = listBottom - listTop;
         int thumbHeight = Math.max(12, trackHeight * visibleRows / recipeCount);
         int thumbTop = listTop + (trackHeight - thumbHeight) * this.scrollRow / maximumScrollRow;
-        guiGraphics.fill(trackLeft, listTop, trackLeft + 2, listBottom, 0xFF2B2D35);
-        guiGraphics.fill(trackLeft, thumbTop, trackLeft + 2, thumbTop + thumbHeight, 0xFF9C8768);
+        InkGuiUtility.drawBrush(guiGraphics, trackLeft, listTop, trackLeft + 3, listBottom, 0x24FFFFFF);
+        InkGuiUtility.drawBrush(guiGraphics, trackLeft, thumbTop, trackLeft + 2, thumbTop + thumbHeight, 0xFFC9CCC6);
     }
 
     private int getListTop() {

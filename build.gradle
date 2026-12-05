@@ -256,7 +256,6 @@ dependencies {
 
     implementation fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}")
     implementation fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${player_animator_version}")
-    compileOnly fg.deobf("curse.maven:inventory-tabs-forge-716101:${inventory_tabs_version}")
     runtimeOnly files(patchedRimulib, patchedShootingStar)
     if (!serverRegression) {
         runtimeOnly fg.deobf("curse.maven:inventory-tabs-forge-716101:${inventory_tabs_version}")
