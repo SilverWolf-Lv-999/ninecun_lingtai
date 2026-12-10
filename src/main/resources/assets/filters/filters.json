@@ -69,7 +69,8 @@
       "title": "书籍",
       "icon": "ninecun_lingtai:book",
       "items": [
-        "ninecun_lingtai:book"
+        "ninecun_lingtai:book",
+        "ninecun_lingtai:bamboo_scroll"
       ]
     },
     "prop": {

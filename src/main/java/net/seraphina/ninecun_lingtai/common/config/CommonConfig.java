@@ -6,6 +6,11 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public final class CommonConfig {
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
+    public static final ForgeConfigSpec.IntValue BAMBOO_SCROLL_CHARACTERS_PER_SLIP = BUILDER
+            .defineInRange("bambooScroll.charactersPerSlip", 18, 1, 64);
+    public static final ForgeConfigSpec.IntValue BAMBOO_SCROLL_SLIPS_PER_VOLUME = BUILDER
+            .defineInRange("bambooScroll.slipsPerVolume", 96, 1, Integer.MAX_VALUE);
+
     public static final double MINIMUM_MULTIPLIER = 0.0D;
     public static final double MAXIMUM_MULTIPLIER = 100.0D;
     public static final double MINIMUM_NATURAL_RESTRAINT_ADVANTAGE = 1.0D;

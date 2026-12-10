@@ -1,4 +1,9 @@
 {
+  "item.ninecun_lingtai.bamboo_scroll": "Bamboo Scroll",
+  "tooltip.ninecun_lingtai.bamboo_scroll.closed": "Closed · Right-click to unroll",
+  "tooltip.ninecun_lingtai.bamboo_scroll.slips": "Bamboo slips: %s",
+  "message.ninecun_lingtai.missing_bamboo_scroll": "This scroll is no longer in the active data packs",
+  "screen.ninecun_lingtai.bamboo_scroll.controls": "Hold left mouse and drag to read · Right-click / Esc to roll up",
   "advancements.ninecun_lingtai.step_into_immortal_path.title": "Step into the Immortal Path",
   "advancements.ninecun_lingtai.step_into_immortal_path.description": "Enter a world for the first time",
   "inventory_tab.ninecun_lingtai.techniques": "Soul Techniques",

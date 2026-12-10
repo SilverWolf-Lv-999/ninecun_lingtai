@@ -102,6 +102,8 @@ import net.seraphina.ninecun_lingtai.common.network.packet.SyncSwordFlightPacket
 import net.seraphina.ninecun_lingtai.common.network.packet.SyncTechniqueLibraryPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.SyncAlchemyRecipesPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.SyncBookCatalogPacket;
+import net.seraphina.ninecun_lingtai.common.network.packet.SyncBambooScrollCatalogPacket;
+import net.seraphina.ninecun_lingtai.common.network.packet.OpenBambooScrollPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.SyncBreakthroughRitualPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.CancelBreakthroughRitualPacket;
 import net.seraphina.ninecun_lingtai.common.network.packet.OpenInsightSelectionPacket;
@@ -177,7 +179,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "91781377";
+    private static final String PROTOCOL_VERSION = "91781378";
     private static final float ASCENSION_TRIBULATION_RADIUS = 24.0F;
     private static final float ASCENSION_TRIBULATION_INTENSITY = 1.65F;
     private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -1041,6 +1043,16 @@ public final class ModNetwork {
                 .decoder(SyncBookCatalogPacket::decode)
                 .consumerMainThread(SyncBookCatalogPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(SyncBambooScrollCatalogPacket.class, getId(), NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncBambooScrollCatalogPacket::encode)
+                .decoder(SyncBambooScrollCatalogPacket::decode)
+                .consumerMainThread(SyncBambooScrollCatalogPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(OpenBambooScrollPacket.class, getId(), NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(OpenBambooScrollPacket::encode)
+                .decoder(OpenBambooScrollPacket::decode)
+                .consumerMainThread(OpenBambooScrollPacket::handle)
+                .add();
         CHANNEL.messageBuilder(
                         SyncBreakthroughRitualPacket.class,
                         getId(),
@@ -1896,5 +1908,9 @@ public final class ModNetwork {
 
     public static void sendToServer(Object packet) {
         CHANNEL.sendToServer(packet);
+    }
+
+    public static void sendToPlayer(ServerPlayer player, Object packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 }

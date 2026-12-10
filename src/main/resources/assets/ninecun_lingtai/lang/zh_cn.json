@@ -1,4 +1,9 @@
 {
+  "item.ninecun_lingtai.bamboo_scroll": "竹简",
+  "tooltip.ninecun_lingtai.bamboo_scroll.closed": "未打开 · 右键展卷",
+  "tooltip.ninecun_lingtai.bamboo_scroll.slips": "竹片：%s",
+  "message.ninecun_lingtai.missing_bamboo_scroll": "此竹简的内容已不在当前数据包中",
+  "screen.ninecun_lingtai.bamboo_scroll.controls": "按住左键左右拖拽阅览 · 右键 / Esc 收卷",
   "advancements.ninecun_lingtai.step_into_immortal_path.title": "踏入仙途",
   "advancements.ninecun_lingtai.step_into_immortal_path.description": "初次踏入这个世界",
   "inventory_tab.ninecun_lingtai.techniques": "魂魄功法",

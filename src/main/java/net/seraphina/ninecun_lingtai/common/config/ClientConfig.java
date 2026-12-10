@@ -11,6 +11,9 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.ConfigValue<String> WRAPPED_COSMIC_LOCATION;
     public static final ForgeConfigSpec.DoubleValue INK_ANIMATION_DURATION_SCALE;
     public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.DoubleValue BAMBOO_SCROLL_ANIMATION_SECONDS;
+    public static final ForgeConfigSpec.DoubleValue BAMBOO_SCROLL_DRAG_SENSITIVITY;
+    public static final ForgeConfigSpec.DoubleValue BAMBOO_SCROLL_CAMERA_SECONDS;
 
     static {
         BUILDER.push("render");
@@ -31,6 +34,11 @@ public final class ClientConfig {
         BUILDER.pop();
         BUILDER.push("lingtai");
         INK_ANIMATION_DURATION_SCALE = BUILDER.defineInRange("inkAnimationDurationScale", 1.0D, 0.1D, 3.0D);
+        BUILDER.pop();
+        BUILDER.push("bambooScroll");
+        BAMBOO_SCROLL_ANIMATION_SECONDS = BUILDER.defineInRange("animationSeconds", 1.4D, 0.2D, 5.0D);
+        BAMBOO_SCROLL_DRAG_SENSITIVITY = BUILDER.defineInRange("dragSensitivity", 1.0D, 0.1D, 4.0D);
+        BAMBOO_SCROLL_CAMERA_SECONDS = BUILDER.defineInRange("cameraSeconds", 0.28D, 0.1D, 1.0D);
         BUILDER.pop();
         SPEC = BUILDER.build();
     }

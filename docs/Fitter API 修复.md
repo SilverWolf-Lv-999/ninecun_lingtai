@@ -28,4 +28,6 @@ Filters API 的分类数据只保存 `Item`，刷新创意栏时会用 `new Item
 
 以后如果有其他“同一个物品、不同 NBT”的创意栏变体，可以在 `COMPLEX_NBT_ITEM_PROVIDERS` 中添加新的基础物品和变体列表来源。
 
+竹简使用基础物品 `ninecun_lingtai:bamboo_scroll` 和 `BambooScrollCreativeTabCache.getItemStacks()`，位于“书籍”分类。服务端从 `bamboo_scrolls` 目录加载 JSON，客户端收到目录同步后更新变体并重建创意栏。数据格式见 [竹简数据物品](竹简数据物品.md)。
+
 书籍数据包变体会在客户端收到书籍目录同步后写入 `BookCreativeTabCache`，随后重建创意栏；Filters API 重建基础 `ItemStack` 后，`ComplexNbtCreativeTabUtility` 会再次补回这些书籍 NBT 变体。

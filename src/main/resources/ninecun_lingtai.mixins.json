@@ -58,6 +58,7 @@
     "client.ForgeGuiMixin",
     "client.GameRendererMixin",
     "client.ItemRendererMixin",
+    "client.ItemInHandRendererBambooScrollMixin",
     "client.KeyboardHandlerMixin",
     "client.KeyboardInputMixin",
     "client.LevelRendererMixin",

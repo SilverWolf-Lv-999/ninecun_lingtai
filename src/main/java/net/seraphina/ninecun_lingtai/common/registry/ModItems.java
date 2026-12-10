@@ -44,6 +44,11 @@ public final class ModItems {
             () -> new BookItem(new Item.Properties().stacksTo(1))
     );
 
+    public static final RegistryObject<Item> BAMBOO_SCROLL = ITEMS.register(
+            "bamboo_scroll",
+            () -> new BambooScrollItem(new Item.Properties().stacksTo(1))
+    );
+
     public static final RegistryObject<Item> HAN_SWORD = ITEMS.register(
             "han_sword",
             HanSwordItem::new

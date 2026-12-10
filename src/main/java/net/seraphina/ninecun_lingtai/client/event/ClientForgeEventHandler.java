@@ -328,6 +328,7 @@ public final class ClientForgeEventHandler {
         BreakthroughAnimationManager.reset();
         ClientAscensionQuestionScreenManager.reset();
         ClientBookManager.reset();
+        net.seraphina.ninecun_lingtai.client.player.ClientBambooScrollManager.reset();
         ClientCultivationInfoManager.reset();
         ClientTechniqueManager.reset();
         ClientAlchemyRecipeManager.reset();

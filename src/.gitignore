@@ -1,1 +1,4 @@
-test/
+test/**
+!test/**/
+!test/java/net/seraphina/ninecun_lingtai/utility/BambooScrollLayoutUtilityTest.java
+!test/java/net/seraphina/ninecun_lingtai/client/animation/BambooScrollAnimationTest.java
