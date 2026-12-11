@@ -366,6 +366,11 @@ public final class CultivationScreen extends AbstractTechniqueImprintScreen {
     }
 
     private void startRealmCultivation() {
+        if (this.minecraft != null && ClientCultivationInfoManager.getCultivationStage()
+                .map(stage -> stage.realm() == CultivationRealm.QI_GUIDING).orElse(true)) {
+            this.minecraft.setScreen(new QiGuidingScreen());
+            return;
+        }
         if (this.minecraft != null) {
             this.minecraft.setScreen(new TechniqueTrainingScreen(
                     this,
@@ -399,7 +404,7 @@ public final class CultivationScreen extends AbstractTechniqueImprintScreen {
 
     private boolean canStartSoulRoaming() {
         return getStage()
-                .map(stage -> stage.realm().ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal())
+                .map(stage -> stage.realm().getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank())
                 .orElse(false);
     }
 

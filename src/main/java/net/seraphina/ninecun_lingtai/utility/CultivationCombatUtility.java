@@ -21,7 +21,7 @@ public final class CultivationCombatUtility {
         }
 
         CultivationStage attacker = attackerStage.get();
-        if (attacker.realm().ordinal() < CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()) {
+        if (attacker.realm().getRank() < CultivationRealm.SPIRIT_TRANSFORMATION.getRank()) {
             return false;
         }
         if (defenderStage.isEmpty()) {
@@ -29,7 +29,7 @@ public final class CultivationCombatUtility {
         }
 
         CultivationStage defender = defenderStage.get();
-        if (defender.realm().ordinal() < CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()) {
+        if (defender.realm().getRank() < CultivationRealm.SPIRIT_TRANSFORMATION.getRank()) {
             return true;
         }
         if (attacker.realm() == CultivationRealm.IMMORTAL || attacker.realm() != defender.realm()) {

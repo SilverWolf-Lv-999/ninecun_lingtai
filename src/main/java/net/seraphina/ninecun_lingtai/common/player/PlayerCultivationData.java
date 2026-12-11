@@ -40,7 +40,11 @@ public final class PlayerCultivationData {
     }
 
     public static void setStage(Player player, CultivationStage stage) {
-        CompoundTag stageData = new CompoundTag();
+        CompoundTag stageData = player.getPersistentData().getCompound(CULTIVATION_KEY);
+        if (stage.realm() == CultivationRealm.QI_GUIDING
+                && !stageData.getString(REALM_KEY).equals(CultivationRealm.QI_GUIDING.getSerializedName())) {
+            stageData.remove("qiGuidingCycles");
+        }
         stageData.putString(REALM_KEY, stage.realm().getSerializedName());
         stageData.putInt(LAYER_KEY, stage.layer());
         player.getPersistentData().put(CULTIVATION_KEY, stageData);
@@ -49,6 +53,16 @@ public final class PlayerCultivationData {
             serverPlayer.refreshTabListName();
             DaoTitleManager.syncToAll(serverPlayer);
         }
+    }
+
+    public static int getQiGuidingCycles(Player player) {
+        return Math.max(0, Math.min(36, player.getPersistentData().getCompound(CULTIVATION_KEY).getInt("qiGuidingCycles")));
+    }
+
+    public static void setQiGuidingCycles(Player player, int cycles) {
+        CompoundTag data = player.getPersistentData().getCompound(CULTIVATION_KEY);
+        data.putInt("qiGuidingCycles", Math.max(0, Math.min(36, cycles)));
+        player.getPersistentData().put(CULTIVATION_KEY, data);
     }
 
     public static void clearStage(Player player) {

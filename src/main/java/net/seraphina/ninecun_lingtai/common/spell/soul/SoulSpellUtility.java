@@ -32,7 +32,7 @@ public final class SoulSpellUtility {
         return CreatureCultivationData.getStage(target)
                 .map(stage -> Math.min(
                         SoulStrength.MAXIMUM_ILLUMINATED_STARS,
-                        stage.realm().ordinal() + 1
+                        stage.realm().getRank() + 1
                 ))
                 .orElse(0);
     }

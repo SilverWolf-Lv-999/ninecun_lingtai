@@ -15,9 +15,7 @@ public final class PressureUtility {
     private static final int NON_CULTIVATOR_RANK = -1;
 
     public static int getCultivationRank(CultivationStage stage) {
-        return stage.realm().ordinal() * CultivationStage.MAXIMUM_LAYER
-                + stage.layer()
-                - CultivationStage.MINIMUM_LAYER;
+        return CultivationUtility.getProgressionIndex(stage);
     }
 
     public static int getCultivationRank(Optional<CultivationStage> stage) {
@@ -26,7 +24,7 @@ public final class PressureUtility {
 
     public static double getPressureRange(CultivationStage stage) {
         double range = getDouble(CommonConfig.PRESSURE_BASE_RANGE, DEFAULT_BASE_RANGE)
-                + stage.realm().ordinal() * getDouble(
+                + stage.realm().getRank() * getDouble(
                 CommonConfig.PRESSURE_REALM_RANGE_BONUS,
                 DEFAULT_REALM_RANGE_BONUS
         )
@@ -36,7 +34,7 @@ public final class PressureUtility {
     }
 
     public static boolean hasAdvancedEffect(CultivationStage sourceStage) {
-        return sourceStage.realm().ordinal() >= CultivationRealm.FOUNDATION_ESTABLISHMENT.ordinal();
+        return sourceStage.realm().getRank() >= CultivationRealm.FOUNDATION_ESTABLISHMENT.getRank();
     }
 
     public static boolean isLower(CultivationStage sourceStage, Optional<CultivationStage> targetStage) {
@@ -47,8 +45,8 @@ public final class PressureUtility {
             CultivationStage sourceStage,
             Optional<CultivationStage> targetStage
     ) {
-        int realmGap = sourceStage.realm().ordinal()
-                - targetStage.map(stage -> stage.realm().ordinal()).orElse(NON_CULTIVATOR_RANK);
+        int realmGap = sourceStage.realm().getRank()
+                - targetStage.map(stage -> stage.realm().getRank()).orElse(NON_CULTIVATOR_RANK);
         return hasAdvancedEffect(sourceStage)
                 && realmGap >= getInt(
                 CommonConfig.PRESSURE_INSTANT_DEATH_REALM_GAP,

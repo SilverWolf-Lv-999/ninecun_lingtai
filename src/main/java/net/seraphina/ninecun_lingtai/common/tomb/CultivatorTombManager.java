@@ -350,7 +350,7 @@ public final class CultivatorTombManager {
     }
 
     private static void applyMasterAttributes(Mob master, TombTier tier) {
-        int realmOrdinal = tier.getRealm().ordinal();
+        int realmOrdinal = tier.getRealm().getRank();
         setBaseValue(master.getAttribute(Attributes.ATTACK_DAMAGE), 4.0D + 2.5D * realmOrdinal);
         setBaseValue(master.getAttribute(Attributes.MOVEMENT_SPEED), 0.23D + 0.02D * realmOrdinal);
         setBaseValue(master.getAttribute(Attributes.KNOCKBACK_RESISTANCE), 1.0D);
@@ -399,9 +399,9 @@ public final class CultivatorTombManager {
             long gameTime
     ) {
         int victimRealmOrdinal = PlayerCultivationData.getStage(victim)
-                .map(stage -> stage.realm().ordinal())
+                .map(stage -> stage.realm().getRank())
                 .orElse(0);
-        if (tomb.tier().getRealm().ordinal() - victimRealmOrdinal < EXECUTION_REALM_GAP) {
+        if (tomb.tier().getRealm().getRank() - victimRealmOrdinal < EXECUTION_REALM_GAP) {
             return;
         }
         if (master.distanceToSqr(victim) > EXECUTION_RANGE * EXECUTION_RANGE) {

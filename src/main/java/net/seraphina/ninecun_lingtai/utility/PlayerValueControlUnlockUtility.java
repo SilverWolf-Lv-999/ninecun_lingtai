@@ -68,7 +68,7 @@ public final class PlayerValueControlUnlockUtility {
 
     private static boolean hasReachedRealm(Player player, CultivationRealm realm) {
         return CultivationApi.getStage(player)
-                .map(stage -> stage.realm().ordinal() >= realm.ordinal())
+                .map(stage -> stage.realm().getRank() >= realm.getRank())
                 .orElse(false);
     }
 

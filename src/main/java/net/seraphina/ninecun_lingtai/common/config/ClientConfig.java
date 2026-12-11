@@ -10,6 +10,12 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.DoubleValue COSMIC_SPEED_MULTIPLIER;
     public static final ForgeConfigSpec.ConfigValue<String> WRAPPED_COSMIC_LOCATION;
     public static final ForgeConfigSpec.DoubleValue INK_ANIMATION_DURATION_SCALE;
+    public static final ForgeConfigSpec.IntValue QI_GUIDING_MERIDIANS = BUILDER
+            .defineInRange("qiGuiding.meridians", 365, 36, 365);
+    public static final ForgeConfigSpec.DoubleValue QI_GUIDING_MODEL_OPACITY = BUILDER
+            .defineInRange("qiGuiding.modelOpacity", 0.05D, 0.01D, 1.0D);
+    public static final ForgeConfigSpec.DoubleValue QI_BREAKTHROUGH_DISTORTION = BUILDER
+            .defineInRange("qiGuiding.breakthroughDistortion", 0.006D, 0.0D, 0.02D);
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.DoubleValue BAMBOO_SCROLL_ANIMATION_SECONDS;
     public static final ForgeConfigSpec.DoubleValue BAMBOO_SCROLL_DRAG_SENSITIVITY;

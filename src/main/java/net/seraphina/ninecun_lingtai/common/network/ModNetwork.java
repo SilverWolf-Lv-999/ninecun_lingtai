@@ -1,5 +1,8 @@
 package net.seraphina.ninecun_lingtai.common.network;
 
+import net.seraphina.ninecun_lingtai.common.network.packet.QiBreakthroughPacket;
+import net.seraphina.ninecun_lingtai.common.network.packet.QiGuidingStatePacket;
+import net.seraphina.ninecun_lingtai.common.network.packet.QiGuidingInputPacket;
 import net.seraphina.ninecun_lingtai.ModMain;
 import net.seraphina.ninecun_lingtai.api.alchemy.AlchemyRecipeDefinition;
 import net.seraphina.ninecun_lingtai.api.book.BookClientData;
@@ -179,7 +182,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "91781378";
+    private static final String PROTOCOL_VERSION = "91781379";
     private static final float ASCENSION_TRIBULATION_RADIUS = 24.0F;
     private static final float ASCENSION_TRIBULATION_INTENSITY = 1.65F;
     private static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
@@ -192,6 +195,19 @@ public final class ModNetwork {
     private static int nextPacketId;
 
     public static void register() {
+        CHANNEL.messageBuilder(QiGuidingInputPacket.class, getId(), NetworkDirection.PLAY_TO_SERVER)
+                .encoder(QiGuidingInputPacket::encode)
+                .decoder(QiGuidingInputPacket::decode)
+                .consumerMainThread(QiGuidingInputPacket::handle).add();
+        CHANNEL.messageBuilder(QiGuidingStatePacket.class, getId(), NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(QiGuidingStatePacket::encode)
+                .decoder(QiGuidingStatePacket::decode)
+                .consumerMainThread(QiGuidingStatePacket::handle).add();
+        CHANNEL.messageBuilder(QiBreakthroughPacket.class, getId(), NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(QiBreakthroughPacket::encode)
+                .decoder(QiBreakthroughPacket::decode)
+                .consumerMainThread(QiBreakthroughPacket::handle).add();
+
         CHANNEL.messageBuilder(SpaceRiftTransitPacket.class, getId(), NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SpaceRiftTransitPacket::encode)
                 .decoder(SpaceRiftTransitPacket::decode)
@@ -1904,6 +1920,10 @@ public final class ModNetwork {
                 PacketDistributor.PLAYER.with(() -> player),
                 SyncPalmBuddhaReleaseResultPacket.fromResult(memberId, result)
         );
+    }
+
+    public static void sendToTrackingAndSelf(ServerPlayer player, Object packet) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
     }
 
     public static void sendToServer(Object packet) {

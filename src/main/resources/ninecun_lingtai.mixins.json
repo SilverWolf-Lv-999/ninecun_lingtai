@@ -66,6 +66,7 @@
     "client.LightTextureMixin",
     "client.LivingEntityRendererMixin",
     "client.LocalPlayerMixin",
+    "client.PlayerMeditationRendererMixin",
     "client.MerchantScreenImmortalTradeMixin",
     "client.MinecraftMixin",
     "client.MouseHandlerMixin",

@@ -29,7 +29,7 @@ public enum LightFlightStyle {
         if (realm == CultivationRealm.GOLDEN_CORE) {
             return Optional.of(LIGHT);
         }
-        if (realm.ordinal() >= CultivationRealm.NASCENT_SOUL.ordinal()) {
+        if (realm.getRank() >= CultivationRealm.NASCENT_SOUL.getRank()) {
             return Optional.of(AIR_WALKING);
         }
         return Optional.empty();

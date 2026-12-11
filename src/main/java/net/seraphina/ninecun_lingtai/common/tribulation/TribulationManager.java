@@ -162,7 +162,7 @@ public final class TribulationManager {
         return PlayerCultivationData.getStage(player)
                 .filter(stage -> stage.layer() == CultivationStage.MAXIMUM_LAYER)
                 .flatMap(stage -> stage.realm().next())
-                .filter(nextRealm -> nextRealm.ordinal() >= CultivationRealm.GOLDEN_CORE.ordinal()
+                .filter(nextRealm -> nextRealm.getRank() >= CultivationRealm.GOLDEN_CORE.getRank()
                         && nextRealm != CultivationRealm.SPIRIT_TRANSFORMATION)
                 .map(nextRealm -> new CultivationStage(nextRealm, 1));
     }

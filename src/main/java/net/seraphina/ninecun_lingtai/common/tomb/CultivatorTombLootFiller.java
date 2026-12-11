@@ -48,12 +48,12 @@ public final class CultivatorTombLootFiller {
         if (allTechniques.isEmpty()) {
             return;
         }
-        int minRealmOrdinal = Math.max(0, tier.getRealm().ordinal() - 1);
-        int maxRealmOrdinal = tier.getRealm().ordinal();
+        int minRealmOrdinal = Math.max(0, tier.getRealm().getRank() - 1);
+        int maxRealmOrdinal = tier.getRealm().getRank();
         List<TechniqueDefinition> banded = allTechniques.stream()
                 .filter(technique -> {
                     int requirementOrdinal = technique.requirements().minimumCultivation()
-                            .map(stage -> stage.realm().ordinal())
+                            .map(stage -> stage.realm().getRank())
                             .orElse(0);
                     return requirementOrdinal >= minRealmOrdinal && requirementOrdinal <= maxRealmOrdinal;
                 })

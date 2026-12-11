@@ -21,7 +21,7 @@ import java.util.Collection;
 import java.util.List;
 
 public final class CultivationDebugCommand {
-    private static final int TOTAL_STAGE_COUNT = CultivationRealm.values().length * CultivationStage.MAXIMUM_LAYER;
+    private static final int TOTAL_STAGE_COUNT = (CultivationRealm.IMMORTAL.ordinal() + 1) * CultivationStage.MAXIMUM_LAYER;
 
     public static LiteralArgumentBuilder<CommandSourceStack> create() {
         return Commands.literal("cultivation")

@@ -1,5 +1,6 @@
 package net.seraphina.ninecun_lingtai.client.render.shader.screen;
 
+import net.seraphina.ninecun_lingtai.client.render.shader.screen.post.custom.QiBreakthroughPostEffect;
 import net.seraphina.ninecun_lingtai.client.render.shader.screen.post.PostEffectHandler;
 import net.seraphina.ninecun_lingtai.client.render.shader.screen.post.custom.BreakthroughBlurPostEffect;
 import net.seraphina.ninecun_lingtai.client.render.shader.screen.post.custom.AptitudeBlurPostEffect;
@@ -12,6 +13,9 @@ public final class ScreenShaderEffects {
     public static final BreakthroughBlurPostEffect BREAKTHROUGH_BLUR = new BreakthroughBlurPostEffect();
     public static final PalmBuddhaTransitionPostEffect PALM_BUDDHA_TRANSITION =
             new PalmBuddhaTransitionPostEffect();
+
+    public static final QiBreakthroughPostEffect QI_BREAKTHROUGH =
+            new QiBreakthroughPostEffect();
 
     private static boolean registered;
     private static boolean pressureActive;
@@ -27,6 +31,7 @@ public final class ScreenShaderEffects {
             return;
         }
         registered = true;
+        PostEffectHandler.registerEffect(QI_BREAKTHROUGH);
         PostEffectHandler.registerEffect(PRESSURE);
         PostEffectHandler.registerEffect(APTITUDE_BLUR);
         PostEffectHandler.registerEffect(BREAKTHROUGH_BLUR);

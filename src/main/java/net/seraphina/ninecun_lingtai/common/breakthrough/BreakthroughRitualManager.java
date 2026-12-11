@@ -290,7 +290,7 @@ public final class BreakthroughRitualManager {
             );
             return;
         }
-        if (targetRealm.ordinal() >= CultivationRealm.GOLDEN_CORE.ordinal()) {
+        if (targetRealm.getRank() >= CultivationRealm.GOLDEN_CORE.getRank()) {
             TribulationManager.StartResult result =
                     TribulationManager.startForRitual(player, session.targetStage());
             ModMain.LOGGER.info(
@@ -446,10 +446,10 @@ public final class BreakthroughRitualManager {
 
     /** 失败散逸三档（§5.4，读配置）：筑基/金丹低档，元婴/化神中档，合道及以上高档。 */
     public static double getFailDissipation(CultivationRealm targetRealm) {
-        if (targetRealm.ordinal() <= CultivationRealm.GOLDEN_CORE.ordinal()) {
+        if (targetRealm.getRank() <= CultivationRealm.GOLDEN_CORE.getRank()) {
             return CommonConfig.BREAKTHROUGH_FAIL_DISSIPATION_LOW.get();
         }
-        if (targetRealm.ordinal() <= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()) {
+        if (targetRealm.getRank() <= CultivationRealm.SPIRIT_TRANSFORMATION.getRank()) {
             return CommonConfig.BREAKTHROUGH_FAIL_DISSIPATION_MID.get();
         }
         return CommonConfig.BREAKTHROUGH_FAIL_DISSIPATION_HIGH.get();

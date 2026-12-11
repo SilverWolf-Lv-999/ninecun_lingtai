@@ -24,6 +24,6 @@ public final class CultivationVisionUtility {
     }
 
     public static boolean hasReachedRealm(CultivationStage stage, CultivationRealm realm) {
-        return stage.realm().ordinal() >= realm.ordinal();
+        return stage.realm().getRank() >= realm.getRank();
     }
 }

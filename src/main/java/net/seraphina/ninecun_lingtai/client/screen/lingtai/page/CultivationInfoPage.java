@@ -223,7 +223,7 @@ public final class CultivationInfoPage extends LingtaiPage {
                 PRIMARY_TEXT_COLOR
         );
         boolean spiritualEnergyEra = cultivationInfo.cultivationStage()
-                .map(stage -> stage.realm().ordinal() < CultivationRealm.SPIRIT_TRANSFORMATION.ordinal())
+                .map(stage -> stage.realm().getRank() < CultivationRealm.SPIRIT_TRANSFORMATION.getRank())
                 .orElse(true);
         String auraQualityName = cultivationInfo.auraQuality()
                 .map(quality -> quality.getChineseName())
@@ -251,8 +251,15 @@ public final class CultivationInfoPage extends LingtaiPage {
             int viewportTop,
             int viewportBottom
     ) {
+        if (cultivationInfo.cultivationStage().map(stage -> stage.realm() == CultivationRealm.QI_GUIDING).orElse(true)) {
+            this.maximumScrollOffset = 0;
+            renderCultivationOverview(guiGraphics, cultivationInfo, left, right, viewportTop);
+            drawFittedText(guiGraphics, styledText("长按串联十点灵气，循经脉运行一周天", SECONDARY_TEXT_COLOR),
+                    left + 3, viewportTop + 34, right - left - 8, SECONDARY_TEXT_COLOR);
+            return;
+        }
         boolean advanced = cultivationInfo.cultivationStage()
-                .map(stage -> stage.realm().ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal())
+                .map(stage -> stage.realm().getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank())
                 .orElse(false);
         List<ElementType> rootElements = advanced ? List.of() : getRootElements(cultivationInfo);
         List<ElementType> storedEnergyElements = advanced ? List.of() : getStoredEnergyElements(cultivationInfo);
@@ -383,11 +390,15 @@ public final class CultivationInfoPage extends LingtaiPage {
         Optional<CultivationStage> targetStage = getTargetStage(currentStage);
         String currentStageName = currentStage.map(CultivationUtility::getDisplayName).orElse("凡人");
         String targetStageName = currentStage
-                .filter(stage -> stage.realm().ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal())
+                .filter(stage -> stage.realm().getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank())
                 .map(stage -> Component.translatable("screen.ninecun_lingtai.special_cultivation").getString())
                 .orElseGet(() -> targetStage
                         .map(stage -> "下境　" + CultivationUtility.getDisplayName(stage) + "（需全部灵根圆满）")
                         .orElse("已至极境"));
+        if (currentStage.map(stage -> stage.realm() == CultivationRealm.QI_GUIDING).orElse(true)) {
+            targetStageName = currentStage.isEmpty() ? "下境　引气（点击修炼开始）"
+                    : "大周天　" + cultivationInfo.qiGuidingCycles() + " / 36　圆满入练气";
+        }
         drawFittedText(
                 guiGraphics,
                 styledText("当前境界　" + currentStageName, PRIMARY_TEXT_COLOR),

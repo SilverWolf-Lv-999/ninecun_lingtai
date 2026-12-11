@@ -39,7 +39,7 @@ public final class CreatureCultivationUtility {
     public static boolean canInspect(Player viewer, CultivationStage targetStage) {
         Optional<CultivationStage> viewerStage = CreatureCultivationData.getStage(viewer);
         return viewerStage.isPresent()
-                && viewerStage.get().realm().ordinal() >= targetStage.realm().ordinal();
+                && viewerStage.get().realm().getRank() >= targetStage.realm().getRank();
     }
 
     public static CultivationStage rollSpawnStage(RandomSource random) {

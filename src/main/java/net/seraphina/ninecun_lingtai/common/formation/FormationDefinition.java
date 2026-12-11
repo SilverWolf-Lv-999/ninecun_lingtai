@@ -95,7 +95,7 @@ public final class FormationDefinition {
     /** 品阶对应的最低境界（阵禁篇 6.3：一至九阶对应境界序列，收拢到现有六大境界）。 */
     public CultivationRealm gradeRealm() {
         CultivationRealm[] realms = CultivationRealm.values();
-        return realms[Math.min(realms.length - 1, Math.max(0, this.grade - 1))];
+        return realms[Math.min(CultivationRealm.IMMORTAL.ordinal(), Math.max(0, this.grade - 1))];
     }
 
     /**

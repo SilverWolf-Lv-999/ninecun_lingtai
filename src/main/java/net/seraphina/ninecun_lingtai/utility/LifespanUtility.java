@@ -27,7 +27,7 @@ public final class LifespanUtility {
 
     public static boolean isImmortal(LivingEntity entity) {
         return CreatureCultivationData.getStage(entity)
-                .map(stage -> stage.realm().ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal())
+                .map(stage -> stage.realm().getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank())
                 .orElse(false);
     }
 
@@ -51,7 +51,7 @@ public final class LifespanUtility {
                 .map(cultivationStage -> getEffectiveMaximumLifespanYears(
                         baseLifespanYears,
                         getCultivationLifespanYears(cultivationStage),
-                        cultivationStage.realm().ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()
+                        cultivationStage.realm().getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank()
                 ))
                 .orElseGet(() -> getEffectiveMaximumLifespanYears(baseLifespanYears, 0, false));
     }
@@ -113,6 +113,7 @@ public final class LifespanUtility {
 
     private static int getCultivationLifespanYears(CultivationStage stage) {
         return switch (stage.realm()) {
+            case QI_GUIDING -> 0;
             case QI_REFINING -> CommonConfig.QI_REFINING_LIFESPAN_YEARS.get();
             case FOUNDATION_ESTABLISHMENT -> CommonConfig.FOUNDATION_ESTABLISHMENT_LIFESPAN_YEARS.get();
             case GOLDEN_CORE -> CommonConfig.GOLDEN_CORE_LIFESPAN_YEARS.get();

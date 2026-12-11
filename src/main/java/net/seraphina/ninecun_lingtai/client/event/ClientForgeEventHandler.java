@@ -40,8 +40,6 @@ import net.seraphina.ninecun_lingtai.common.entity.tribulation.ThunderTribulatio
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.seraphina.ninecun_lingtai.client.utility.NotificationRenderUtility;
 import net.seraphina.ninecun_lingtai.client.render.PushingMountainsRenderMeshManager;
-import net.seraphina.ninecun_lingtai.client.render.shader.screen.post.PostProcessingShaders;
-import net.seraphina.ninecun_lingtai.client.render.shader.screen.pre.PreProcessingShaders;
 import net.seraphina.ninecun_lingtai.client.utility.PushingMountainsRenderUtility;
 import net.seraphina.ninecun_lingtai.common.entity.ability.PushingMountainsEntity;
 import net.seraphina.ninecun_lingtai.client.tooltip.BookTooltipComponent;
@@ -63,7 +61,6 @@ import net.minecraft.client.player.Input;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -78,12 +75,6 @@ public final class ClientForgeEventHandler {
         if (event.getLevel().isClientSide() && event.getEntity() instanceof ThunderTribulationEntity bolt) {
             ClientTribulationManager.trackBolt(bolt);
         }
-    }
-
-    @SubscribeEvent
-    public static void onAddReloadListener(AddReloadListenerEvent event) {
-        event.addListener(PostProcessingShaders.INSTANCE);
-        event.addListener(PreProcessingShaders.INSTANCE);
     }
 
     @SubscribeEvent

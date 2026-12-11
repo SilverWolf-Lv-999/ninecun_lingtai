@@ -97,7 +97,7 @@ public final class PushingMountainsManager {
         }
         Vec3 look = player.getLookAngle().normalize();
         double speed = 1.15D + CultivationApi.getStage(player)
-                .map(stage -> Math.max(0, stage.realm().ordinal() - 2) * 0.18D)
+                .map(stage -> Math.max(0, stage.realm().getRank() - 2) * 0.18D)
                 .orElse(0.0D);
         region.beginThrow(look.scale(speed).add(0.0D, 0.16D, 0.0D));
         player.serverLevel().playSound(

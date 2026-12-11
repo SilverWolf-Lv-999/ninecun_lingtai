@@ -37,6 +37,9 @@ public final class PlayerCultivationManager {
             return tryReachStage(player, CultivationStage.first());
         }
         CultivationStage stage = currentStage.get();
+        if (stage.realm() == CultivationRealm.QI_GUIDING) {
+            return BreakthroughResult.INSUFFICIENT_SPIRITUAL_ENERGY;
+        }
         if (stage.layer() >= CultivationStage.MAXIMUM_LAYER) {
             return BreakthroughResult.REALM_PEAK_REACHED;
         }
@@ -70,7 +73,7 @@ public final class PlayerCultivationManager {
             return PlayerCultivationProgressData.getChaosQi(player)
                     >= CultivationProgressUtility.getChaosQiRequirement(targetStage);
         }
-        if (targetStage.realm().ordinal() > CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()) {
+        if (targetStage.realm().getRank() > CultivationRealm.SPIRIT_TRANSFORMATION.getRank()) {
             return hasEnoughAdvancedProgress(player, targetStage);
         }
         Optional<SpiritualRoot> spiritualRoot = PlayerAptitudeData.getSpiritualRoot(player);
@@ -89,7 +92,7 @@ public final class PlayerCultivationManager {
                 .orElse(false)) {
             return hasEnoughEnergyForTarget(player, targetStage);
         }
-        if (targetStage.realm().ordinal() > CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()) {
+        if (targetStage.realm().getRank() > CultivationRealm.SPIRIT_TRANSFORMATION.getRank()) {
             return hasEnoughAdvancedProgress(player, targetStage);
         }
         Optional<SpiritualRoot> spiritualRoot = PlayerAptitudeData.getSpiritualRoot(player);
@@ -118,7 +121,7 @@ public final class PlayerCultivationManager {
                 .orElse(false)) {
             return CultivationProgressUtility.getChaosQiRequirement(targetStage);
         }
-        if (targetStage.realm().ordinal() > CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()) {
+        if (targetStage.realm().getRank() > CultivationRealm.SPIRIT_TRANSFORMATION.getRank()) {
             return getAdvancedProgressRequirement(targetStage);
         }
         double requiredEnergy = CultivationUtility.getRequiredSpiritualEnergy(targetStage).doubleValue();
@@ -182,7 +185,7 @@ public final class PlayerCultivationManager {
             CultivationStage targetStage,
             double snapshotAmount
     ) {
-        if (targetStage.realm().ordinal() > CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()) {
+        if (targetStage.realm().getRank() > CultivationRealm.SPIRIT_TRANSFORMATION.getRank()) {
             return hasEnoughAdvancedProgress(player, targetStage);
         }
         return consumeSnapshotEnergyForTarget(player, snapshotAmount);
@@ -201,6 +204,9 @@ public final class PlayerCultivationManager {
     }
 
     private static BreakthroughResult tryReachStage(Player player, CultivationStage targetStage) {
+        if (PlayerCultivationData.getStage(player).map(stage -> stage.realm() == CultivationRealm.QI_GUIDING).orElse(true)) {
+            return BreakthroughResult.INSUFFICIENT_SPIRITUAL_ENERGY;
+        }
         Optional<SpiritualRoot> spiritualRoot = PlayerAptitudeData.getSpiritualRoot(player);
         if (spiritualRoot.isEmpty()) {
             return BreakthroughResult.NO_SPIRITUAL_ROOT;

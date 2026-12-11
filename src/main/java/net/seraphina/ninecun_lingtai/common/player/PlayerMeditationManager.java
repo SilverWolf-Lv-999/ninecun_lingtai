@@ -1,5 +1,6 @@
 package net.seraphina.ninecun_lingtai.common.player;
 
+import net.seraphina.ninecun_lingtai.common.cultivation.QiGuidingManager;
 import net.seraphina.ninecun_lingtai.api.aptitude.SpiritualRoot;
 import net.seraphina.ninecun_lingtai.api.cultivation.BreakthroughResult;
 import net.seraphina.ninecun_lingtai.api.cultivation.CultivationRealm;
@@ -65,6 +66,10 @@ public final class PlayerMeditationManager {
             @Nullable ResourceLocation techniqueId,
             boolean cultivatingRealm
     ) {
+        if (cultivatingRealm && PlayerCultivationData.getStage(player)
+                .map(stage -> stage.realm() == CultivationRealm.QI_GUIDING).orElse(true)) {
+            return QiGuidingManager.start(player);
+        }
         if (TribulationManager.isInTribulation(player)) {
             return startTribulationMeditating(player);
         }
@@ -143,6 +148,10 @@ public final class PlayerMeditationManager {
     }
 
     public static void stopMeditating(ServerPlayer player) {
+        if (player.isAlive() && QiGuidingManager.isBreakingThrough(player)) {
+            syncStateToTrackingAndSelf(player, true);
+            return;
+        }
         if (TribulationManager.isInTribulation(player)
                 || AscensionManager.isInAscension(player)
                 || BreakthroughRitualManager.isInRitual(player)) {
@@ -167,6 +176,7 @@ public final class PlayerMeditationManager {
     }
 
     private static void stopMeditatingInternal(ServerPlayer player) {
+        QiGuidingManager.cancel(player);
         MeditationSession session = MEDITATING_PLAYERS.remove(player.getUUID());
         if (session != null
                 && session.techniqueId() != null
@@ -206,6 +216,7 @@ public final class PlayerMeditationManager {
             return;
         }
         if (!canContinueMeditating(player)) {
+            QiGuidingManager.cancel(player);
             if (AscensionManager.isInAscension(player)) {
                 AscensionManager.fail(player);
                 return;
@@ -220,6 +231,12 @@ public final class PlayerMeditationManager {
         player.stopUsingItem();
         stopMovement(player);
         lockRotation(player);
+        if (QiGuidingManager.tickBreakthrough(player)) {
+            return;
+        }
+        if (PlayerCultivationData.getStage(player).map(stage -> stage.realm() == CultivationRealm.QI_GUIDING).orElse(false)) {
+            return;
+        }
         tickPillFreeMeditation(player, session);
         if (TribulationManager.isInTribulation(player)
                 || AscensionManager.isInAscension(player)
@@ -237,7 +254,7 @@ public final class PlayerMeditationManager {
         }
         if (session.cultivatingRealm()
                 && PlayerCultivationData.getStage(player)
-                .map(stage -> stage.realm().ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal())
+                .map(stage -> stage.realm().getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank())
                 .orElse(false)) {
             if (player.tickCount % ABSORPTION_INTERVAL_TICKS == 0) {
                 tickAdvancedCultivation(player, 1.0D);
@@ -321,6 +338,7 @@ public final class PlayerMeditationManager {
     }
 
     public static void clear() {
+        QiGuidingManager.clear();
         MEDITATING_PLAYERS.clear();
     }
 
@@ -346,7 +364,7 @@ public final class PlayerMeditationManager {
 
     public static int getRealmLevel(Player player) {
         return PlayerCultivationData.getStage(player)
-                .map(stage -> stage.realm().ordinal())
+                .map(stage -> Math.max(0, stage.realm().getRank()))
                 .orElse(0);
     }
 
@@ -372,7 +390,7 @@ public final class PlayerMeditationManager {
 
     private static boolean canCultivateAdvancedProgress(ServerPlayer player) {
         return PlayerCultivationData.getStage(player)
-                .map(stage -> stage.realm().ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal())
+                .map(stage -> stage.realm().getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank())
                 .orElse(false);
     }
 

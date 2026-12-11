@@ -53,7 +53,7 @@ public final class SwordFlightManager {
 
     private static final float MAXIMUM_FLYING_SPEED = 1000.0F;
     private static final int FOUNDATION_STRENGTH =
-            CultivationRealm.FOUNDATION_ESTABLISHMENT.ordinal() * CultivationStage.MAXIMUM_LAYER + 1;
+            CultivationRealm.FOUNDATION_ESTABLISHMENT.getRank() * CultivationStage.MAXIMUM_LAYER + 1;
     private static final int PROFICIENCY_INTERVAL_TICKS = 100;
     private static final long PROFICIENCY_PER_INTERVAL = 1L;
 
@@ -268,7 +268,7 @@ public final class SwordFlightManager {
     ) {
         int realmsAboveFoundation = Math.max(
                 0,
-                stage.realm().ordinal() - CultivationRealm.FOUNDATION_ESTABLISHMENT.ordinal()
+                stage.realm().getRank() - CultivationRealm.FOUNDATION_ESTABLISHMENT.getRank()
         );
         double realmFactor = Math.pow(REALM_SPEED_RATIO, realmsAboveFoundation);
         double layerFactor = Math.pow(LAYER_SPEED_RATIO, stage.layer() - 1);

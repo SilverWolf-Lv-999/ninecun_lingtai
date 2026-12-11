@@ -1,5 +1,8 @@
 package net.seraphina.ninecun_lingtai.client.player;
 
+import net.seraphina.ninecun_lingtai.client.screen.QiGuidingScreen;
+import net.seraphina.ninecun_lingtai.client.cultivation.QiBreakthroughEffect;
+import net.seraphina.ninecun_lingtai.api.cultivation.CultivationRealm;
 import net.seraphina.ninecun_lingtai.api.element.FiveElementValues;
 import net.seraphina.ninecun_lingtai.client.animation.MeditationAnimationManager;
 import net.seraphina.ninecun_lingtai.client.input.ModKeyMappings;
@@ -55,6 +58,12 @@ public final class ClientMeditationManager {
     }
 
     public static void startRealmCultivation(ResourceLocation techniqueId) {
+        if (ClientCultivationInfoManager.getCultivationStage()
+                .map(stage -> stage.realm() == CultivationRealm.QI_GUIDING)
+                .orElse(true)) {
+            Minecraft.getInstance().setScreen(new QiGuidingScreen());
+            return;
+        }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && !isMeditating(player.getUUID())) {
             requestState(player, true, techniqueId, true);
@@ -63,7 +72,7 @@ public final class ClientMeditationManager {
 
     public static void requestStop() {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && isMeditating(player.getUUID())) {
+        if (player != null && isMeditating(player.getUUID()) && !QiBreakthroughEffect.isActive(player)) {
             requestState(player, false, null, false);
         }
     }

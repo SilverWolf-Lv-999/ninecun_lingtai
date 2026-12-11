@@ -183,6 +183,6 @@ public final class SpaceRiftManager {
 
     private static boolean canUse(ServerPlayer player) {
         CultivationStage stage = PlayerCultivationData.getStage(player).orElse(null);
-        return stage != null && stage.realm().ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal();
+        return stage != null && stage.realm().getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank();
     }
 }

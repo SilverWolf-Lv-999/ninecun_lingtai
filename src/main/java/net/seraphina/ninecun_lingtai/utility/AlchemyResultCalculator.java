@@ -72,7 +72,7 @@ public final class AlchemyResultCalculator {
         if (stage.isEmpty()) {
             return 0.0D;
         }
-        int delta = stage.get().realm().ordinal() - (tier - 1);
+        int delta = stage.get().realm().getRank() - (tier - 1);
         if (delta < 0) {
             return 0.0D;
         }

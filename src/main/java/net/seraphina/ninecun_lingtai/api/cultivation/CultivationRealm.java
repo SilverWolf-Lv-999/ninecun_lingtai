@@ -15,7 +15,8 @@ public enum CultivationRealm {
     DAO_INTEGRATION("dao_integration", "合道"),
     VOID_REFINEMENT("void_refinement", "炼虚"),
     MAHAYANA("mahayana", "大乘"),
-    IMMORTAL("immortal", "仙");
+    IMMORTAL("immortal", "仙"),
+    QI_GUIDING("qi_guiding", "引气");
 
     private static final Map<String, CultivationRealm> BY_NAME = Arrays.stream(values())
             .collect(Collectors.toUnmodifiableMap(CultivationRealm::getSerializedName, Function.identity()));
@@ -36,11 +37,21 @@ public enum CultivationRealm {
         return this.chineseName;
     }
 
+    public int getRank() {
+        return this == QI_GUIDING ? -1 : this.ordinal();
+    }
+
     public boolean usesHeavenlyLayerName() {
-        return this.ordinal() >= SPIRIT_TRANSFORMATION.ordinal() && this != IMMORTAL;
+        return this.getRank() >= SPIRIT_TRANSFORMATION.getRank() && this != IMMORTAL;
     }
 
     public Optional<CultivationRealm> next() {
+        if (this == QI_GUIDING) {
+            return Optional.of(QI_REFINING);
+        }
+        if (this == IMMORTAL) {
+            return Optional.empty();
+        }
         int nextRealmIndex = this.ordinal() + 1;
         return nextRealmIndex < values().length
                 ? Optional.of(values()[nextRealmIndex])

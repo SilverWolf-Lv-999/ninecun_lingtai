@@ -735,5 +735,14 @@
   "screen.ninecun_lingtai.lingtai.close": "敛 墨",
   "screen.ninecun_lingtai.lingtai.hint": "点选换页　·　退出键敛墨",
   "screen.ninecun_lingtai.value_control.adjust_hint": "左键选中　·　滚轮或上下键调节",
-  "screen.ninecun_lingtai.library.no_description": "暂无记述"
+  "screen.ninecun_lingtai.library.no_description": "暂无记述",
+  "screen.ninecun_lingtai.qi_guiding": "引气",
+  "screen.ninecun_lingtai.qi_guiding_progress": "大周天  %s / 36",
+  "screen.ninecun_lingtai.qi_guiding_waiting": "凝神静气……",
+  "screen.ninecun_lingtai.qi_guiding_collect": "长按左键划过灵光 · 十点成一缕  %s / 10",
+  "screen.ninecun_lingtai.qi_guiding_enter": "一缕已成 · 长按将灵气引至腹部金色光点",
+  "screen.ninecun_lingtai.qi_guiding_circulate": "沿流光循脉前行 · 回归丹田即成一个大周天",
+  "screen.ninecun_lingtai.qi_guiding_exit": "Esc 退出 · 已完成的大周天会保留",
+  "message.ninecun_lingtai.qi_guiding_unavailable": "需测定灵根并站稳地面，方可引气。",
+  "message.ninecun_lingtai.qi_guiding_complete": "三十六大周天圆满，灵气入体，踏入练气一层！"
 }

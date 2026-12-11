@@ -145,13 +145,13 @@ public final class DeathRouteManager {
 
     private static int computeAvailableMask(ServerPlayer player, CultivationStage stage) {
         int mask = 1 << DeathRoute.RESPAWN.ordinal();
-        int realmOrdinal = stage.realm().ordinal();
+        int realmOrdinal = stage.realm().getRank();
         int stars = PlayerAptitudeData.getSoulStrength(player)
                 .map(SoulStrength::illuminatedStars).orElse(0);
-        if (realmOrdinal >= CultivationRealm.FOUNDATION_ESTABLISHMENT.ordinal() && stars >= 1) {
+        if (realmOrdinal >= CultivationRealm.FOUNDATION_ESTABLISHMENT.getRank() && stars >= 1) {
             mask |= 1 << DeathRoute.SOUL_RETURN.ordinal();
         }
-        if (realmOrdinal >= CultivationRealm.NASCENT_SOUL.ordinal()) {
+        if (realmOrdinal >= CultivationRealm.NASCENT_SOUL.getRank()) {
             mask |= 1 << DeathRoute.BURN_NASCENT.ordinal();
         }
         // POSSESS_MOB：M4 属性移植方案落地前永远灰显
@@ -353,7 +353,7 @@ public final class DeathRouteManager {
     private static void executeBurnNascent(ServerPlayer player, DeathChoiceSession session) {
         MinecraftServer server = player.server;
         CultivationStage stage = PlayerCultivationData.getStage(player).orElse(null);
-        if (stage == null || stage.realm().ordinal() < CultivationRealm.NASCENT_SOUL.ordinal()) {
+        if (stage == null || stage.realm().getRank() < CultivationRealm.NASCENT_SOUL.getRank()) {
             return;
         }
         // 折寿基数取燃婴前的寿元上限（化神+现状无寿元，跌落后重新有——先记上限再改境界）

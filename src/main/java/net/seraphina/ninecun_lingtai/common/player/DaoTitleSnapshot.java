@@ -17,6 +17,6 @@ public record DaoTitleSnapshot(
     }
 
     public boolean isUnlocked() {
-        return this.realm != null && this.realm.ordinal() >= CultivationRealm.GOLDEN_CORE.ordinal();
+        return this.realm != null && this.realm.getRank() >= CultivationRealm.GOLDEN_CORE.getRank();
     }
 }

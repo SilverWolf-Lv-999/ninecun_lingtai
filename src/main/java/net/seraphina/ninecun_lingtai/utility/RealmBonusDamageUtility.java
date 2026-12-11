@@ -12,6 +12,9 @@ import java.util.Set;
 
 public final class RealmBonusDamageUtility {
     public static double getBonusDamage(CultivationStage stage) {
+        if (stage.realm().getRank() < 0) {
+            return 0.0D;
+        }
         return CommonConfig.REALM_BONUS_BASE_DAMAGE.get()
                 * Math.pow(
                         CommonConfig.REALM_BONUS_LAYER_GROWTH.get(),
@@ -35,7 +38,7 @@ public final class RealmBonusDamageUtility {
     ) {
         return new ElementalPower(
                 element,
-                spiritualRoot.quality() * (stage.realm().ordinal() + 1)
+                spiritualRoot.quality() * (stage.realm().getRank() + 1)
         );
     }
 }

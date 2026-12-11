@@ -26,7 +26,8 @@ public record PlayerCultivationInfo(
         double heavenlyLaws,
         double immortalEssence,
         LifespanSnapshot lifespan,
-        Optional<AuraQuality> auraQuality
+        Optional<AuraQuality> auraQuality,
+        int qiGuidingCycles
 ) {
     public PlayerCultivationInfo(
             Optional<SpiritualRoot> spiritualRoot,
@@ -45,7 +46,8 @@ public record PlayerCultivationInfo(
                 0.0D,
                 0.0D,
                 lifespan,
-                auraQuality
+                auraQuality,
+                0
         );
     }
 
@@ -59,6 +61,7 @@ public record PlayerCultivationInfo(
         immortalEssence = finiteOrZero(immortalEssence);
         lifespan = lifespan == null ? LifespanSnapshot.empty() : lifespan;
         auraQuality = auraQuality == null ? Optional.empty() : auraQuality;
+        qiGuidingCycles = Math.max(0, Math.min(36, qiGuidingCycles));
     }
 
     public static PlayerCultivationInfo capture(Player player) {
@@ -82,7 +85,8 @@ public record PlayerCultivationInfo(
                 PlayerCultivationProgressData.getHeavenlyLaws(player),
                 PlayerCultivationProgressData.getImmortalEssence(player),
                 EntityLifespanData.capture(player),
-                auraQuality
+                auraQuality,
+                PlayerCultivationData.getQiGuidingCycles(player)
         );
     }
 
@@ -96,7 +100,8 @@ public record PlayerCultivationInfo(
                 0.0D,
                 0.0D,
                 LifespanSnapshot.empty(),
-                Optional.empty()
+                Optional.empty(),
+                0
         );
     }
 

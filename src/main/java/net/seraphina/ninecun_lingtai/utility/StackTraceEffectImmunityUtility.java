@@ -26,7 +26,7 @@ public final class StackTraceEffectImmunityUtility {
 
     private static boolean hasReachedGoldenCore(Player player) {
         return CultivationApi.getStage(player)
-                .map(stage -> stage.realm().ordinal() >= CultivationRealm.GOLDEN_CORE.ordinal())
+                .map(stage -> stage.realm().getRank() >= CultivationRealm.GOLDEN_CORE.getRank())
                 .orElse(false);
     }
 

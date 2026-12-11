@@ -304,7 +304,7 @@ public final class SealManager {
         int stars = PlayerAptitudeData.getSoulStrength(player)
                 .map(SoulStrength::illuminatedStars).orElse(0);
         int realmOrdinal = PlayerCultivationData.getStage(player)
-                .map(stage -> stage.realm().ordinal()).orElse(0);
+                .map(stage -> Math.max(0, stage.realm().getRank())).orElse(0);
         return stars * (1.0D + realmOrdinal * 0.5D);
     }
 
@@ -410,7 +410,7 @@ public final class SealManager {
         int stars = PlayerAptitudeData.getSoulStrength(player)
                 .map(SoulStrength::illuminatedStars).orElse(1);
         int realmOrdinal = PlayerCultivationData.getStage(player)
-                .map(stage -> stage.realm().ordinal()).orElse(0);
+                .map(stage -> Math.max(0, stage.realm().getRank())).orElse(0);
         double strength = stars
                 * (1.0D + realmOrdinal * 0.5D)
                 * (1.0D + 0.1D * record.layers().size());

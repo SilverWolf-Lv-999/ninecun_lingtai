@@ -55,7 +55,7 @@ public final class PlayerSoulRoamingManager {
             return false;
         }
         Optional<CultivationStage> stage = PlayerCultivationData.getStage(player);
-        if (stage.isEmpty() || stage.get().realm().ordinal() < CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()) {
+        if (stage.isEmpty() || stage.get().realm().getRank() < CultivationRealm.SPIRIT_TRANSFORMATION.getRank()) {
             player.displayClientMessage(
                     Component.translatable("message.ninecun_lingtai.soul_roaming.realm_too_low"),
                     true

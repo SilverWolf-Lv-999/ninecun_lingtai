@@ -34,7 +34,7 @@ import java.util.Collection;
 import java.util.List;
 
 public final class CreatureDebugCommand {
-    private static final int TOTAL_STAGE_COUNT = CultivationRealm.values().length * CultivationStage.MAXIMUM_LAYER;
+    private static final int TOTAL_STAGE_COUNT = (CultivationRealm.IMMORTAL.ordinal() + 1) * CultivationStage.MAXIMUM_LAYER;
     private static final int MAXIMUM_SET_YEARS = 1_000_000;
     private static final int MAXIMUM_ADJUST_YEARS = 1_000_000;
 

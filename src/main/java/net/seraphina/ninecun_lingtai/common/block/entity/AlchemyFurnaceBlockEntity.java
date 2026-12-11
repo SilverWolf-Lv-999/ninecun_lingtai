@@ -321,7 +321,7 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity implements GeoB
      */
     private FireSource detectFireSource(ServerPlayer player) {
         boolean samadhiCapable = PlayerCultivationData.getStage(player)
-                .map(stage -> stage.realm().ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal())
+                .map(stage -> stage.realm().getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank())
                 .orElse(false);
         if (samadhiCapable) {
             return FireSource.SAMADHI;
@@ -683,9 +683,9 @@ public final class AlchemyFurnaceBlockEntity extends BlockEntity implements GeoB
             AlchemyRecipeDefinition recipe
     ) {
         return PlayerCultivationData.getStage(player)
-                .map(currentStage -> currentStage.realm().ordinal()
-                        >= recipe.minimumRefiningRealm().ordinal()
-                        && currentStage.realm().ordinal() >= recipe.grade().tier() - 1)
+                .map(currentStage -> currentStage.realm().getRank()
+                        >= recipe.minimumRefiningRealm().getRank()
+                        && currentStage.realm().getRank() >= recipe.grade().tier() - 1)
                 .orElse(false);
     }
 

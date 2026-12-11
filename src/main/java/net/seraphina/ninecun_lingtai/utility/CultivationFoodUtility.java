@@ -20,6 +20,6 @@ public final class CultivationFoodUtility {
     }
 
     public static boolean isFasting(CultivationStage stage) {
-        return stage.realm().ordinal() >= CultivationRealm.FOUNDATION_ESTABLISHMENT.ordinal();
+        return stage.realm().getRank() >= CultivationRealm.FOUNDATION_ESTABLISHMENT.getRank();
     }
 }

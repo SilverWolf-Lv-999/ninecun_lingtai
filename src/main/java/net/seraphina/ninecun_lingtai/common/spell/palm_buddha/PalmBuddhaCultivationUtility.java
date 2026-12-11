@@ -32,7 +32,7 @@ public final class PalmBuddhaCultivationUtility {
         CultivationRealm maximumTargetRealm = casterStage.get().realm() == CultivationRealm.QI_REFINING
                 ? CultivationRealm.FOUNDATION_ESTABLISHMENT
                 : casterStage.get().realm();
-        return targetStage.get().realm().ordinal() <= maximumTargetRealm.ordinal();
+        return targetStage.get().realm().getRank() <= maximumTargetRealm.getRank();
     }
 
     public static String getRestrictionMessage(ServerPlayer caster, ServerPlayer target) {

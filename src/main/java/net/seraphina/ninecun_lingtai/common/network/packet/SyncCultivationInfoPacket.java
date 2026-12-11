@@ -49,6 +49,7 @@ public record SyncCultivationInfoPacket(PlayerCultivationInfo cultivationInfo) {
         buffer.writeVarInt(cultivationInfo.auraQuality()
                 .map(quality -> quality.ordinal() + 1)
                 .orElse(0));
+        buffer.writeVarInt(cultivationInfo.qiGuidingCycles());
     }
 
     public static SyncCultivationInfoPacket decode(FriendlyByteBuf buffer) {
@@ -100,7 +101,8 @@ public record SyncCultivationInfoPacket(PlayerCultivationInfo cultivationInfo) {
                 heavenlyLaws,
                 immortalEssence,
                 lifespan,
-                auraQuality
+                auraQuality,
+                buffer.readVarInt()
         ));
     }
 

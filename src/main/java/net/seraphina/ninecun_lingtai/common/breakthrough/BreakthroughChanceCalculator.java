@@ -109,7 +109,7 @@ public final class BreakthroughChanceCalculator {
     /** 八档基准（读配置）；练气目标（凡人引气入体）不走掷骰，防御性返回 1.0。 */
     public static double getBaseRate(CultivationRealm targetRealm) {
         return switch (targetRealm) {
-            case QI_REFINING -> 1.0D;
+            case QI_GUIDING, QI_REFINING -> 1.0D;
             case FOUNDATION_ESTABLISHMENT -> CommonConfig.BREAKTHROUGH_BASE_RATE_FOUNDATION.get();
             case GOLDEN_CORE -> CommonConfig.BREAKTHROUGH_BASE_RATE_GOLDEN_CORE.get();
             case NASCENT_SOUL -> CommonConfig.BREAKTHROUGH_BASE_RATE_NASCENT_SOUL.get();

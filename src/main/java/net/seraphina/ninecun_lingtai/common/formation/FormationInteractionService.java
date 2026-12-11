@@ -153,7 +153,7 @@ public final class FormationInteractionService {
             return;
         }
         CultivationStage stage = PlayerCultivationData.getStage(player).orElse(null);
-        if (stage == null || stage.realm().ordinal() < definition.gradeRealm().ordinal()) {
+        if (stage == null || stage.realm().getRank() < definition.gradeRealm().getRank()) {
             player.displayClientMessage(Component.translatableWithFallback(
                     "message.ninecun_lingtai.formation.realm_too_low",
                     "境界不足以驾驭%s阶阵图（需%s及以上）。",
@@ -163,7 +163,7 @@ public final class FormationInteractionService {
             return;
         }
         CultivationStage minimum = definition.minimumCultivation().orElse(null);
-        if (minimum != null && (stage.realm().ordinal() < minimum.realm().ordinal()
+        if (minimum != null && (stage.realm().getRank() < minimum.realm().getRank()
                 || (stage.realm() == minimum.realm() && stage.layer() < minimum.layer()))) {
             player.displayClientMessage(Component.translatableWithFallback(
                     "message.ninecun_lingtai.formation.cultivation_too_low",

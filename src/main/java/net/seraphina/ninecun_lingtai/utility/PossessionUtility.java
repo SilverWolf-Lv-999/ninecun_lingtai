@@ -60,7 +60,7 @@ public final class PossessionUtility {
                     Component.translatable("message.ninecun_lingtai.soul_roaming.possess_no_cultivation")
             );
         }
-        if (targetStage.realm().ordinal() >= playerStage.realm().ordinal()) {
+        if (targetStage.realm().getRank() >= playerStage.realm().getRank()) {
             return PossessionResult.failure(
                     Component.translatable("message.ninecun_lingtai.soul_roaming.possess_realm_mismatch")
             );

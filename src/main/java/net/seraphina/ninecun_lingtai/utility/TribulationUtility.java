@@ -30,7 +30,7 @@ public final class TribulationUtility {
             SpiritualRoot spiritualRoot,
             SoulStrength soulStrength
     ) {
-        if (targetRealm.ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()) {
+        if (targetRealm.getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank()) {
             return TribulationType.NINE_NINE;
         }
         if (targetRealm == CultivationRealm.NASCENT_SOUL) {
@@ -42,14 +42,14 @@ public final class TribulationUtility {
     public static double getRealmStrengthMultiplier(CultivationRealm targetRealm) {
         int realmsBeyondSpiritTransformation = Math.max(
                 0,
-                targetRealm.ordinal() - CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()
+                targetRealm.getRank() - CultivationRealm.SPIRIT_TRANSFORMATION.getRank()
         );
         return 1.0D
                 + CommonConfig.TRIBULATION_REALM_STRENGTH_GROWTH.get() * realmsBeyondSpiritTransformation;
     }
 
     public static boolean requiresInnerDemonTrial(CultivationRealm targetRealm) {
-        return targetRealm.ordinal() >= CultivationRealm.NASCENT_SOUL.ordinal();
+        return targetRealm.getRank() >= CultivationRealm.NASCENT_SOUL.getRank();
     }
 
     public static double getStrikeRadius(float aptitudeScore) {

@@ -27,6 +27,9 @@ public final class CultivationUtility {
 
 
     public static BigInteger getRequiredSpiritualEnergy(CultivationStage targetStage) {
+        if (targetStage.realm() == CultivationRealm.QI_GUIDING) {
+            return BigInteger.ZERO;
+        }
         return SPIRITUAL_ENERGY_REQUIREMENTS[targetStage.realm().ordinal()][targetStage.layer() - 1];
     }
 
@@ -68,6 +71,9 @@ public final class CultivationUtility {
     }
 
     public static String getDisplayName(CultivationStage stage) {
+        if (stage.realm() == CultivationRealm.QI_GUIDING) {
+            return "引气";
+        }
         String layer = ChineseNumberUtility.toChineseInteger(stage.layer());
         if (stage.realm() == CultivationRealm.IMMORTAL) {
             return layer + "劫仙人";
@@ -77,7 +83,8 @@ public final class CultivationUtility {
     }
 
     public static int getProgressionIndex(CultivationStage stage) {
-        return stage.realm().ordinal() * CultivationStage.MAXIMUM_LAYER + stage.layer() - 1;
+        return stage.realm() == CultivationRealm.QI_GUIDING ? -1
+                : stage.realm().getRank() * CultivationStage.MAXIMUM_LAYER + stage.layer() - 1;
     }
 
     private static BigInteger[][] createSpiritualEnergyRequirements() {
@@ -90,7 +97,7 @@ public final class CultivationUtility {
         }
 
         BigInteger requirementOffset = BigInteger.valueOf(MINOR_REALM_REQUIREMENT_OFFSET);
-        for (int realmIndex = 1; realmIndex < realms.length; realmIndex++) {
+        for (int realmIndex = 1; realmIndex <= CultivationRealm.IMMORTAL.ordinal(); realmIndex++) {
             BigInteger previousRealmPeak = requirements[realmIndex - 1][CultivationStage.MAXIMUM_LAYER - 1];
             requirements[realmIndex][0] = previousRealmPeak.multiply(
                     BigInteger.valueOf(MAJOR_REALM_BREAKTHROUGH_MULTIPLIER)

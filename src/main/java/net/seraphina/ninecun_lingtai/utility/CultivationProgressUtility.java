@@ -12,7 +12,7 @@ public final class CultivationProgressUtility {
     };
 
     public static boolean usesSpiritualEnergyEra(CultivationStage stage) {
-        return stage.realm().ordinal() < CultivationRealm.SPIRIT_TRANSFORMATION.ordinal();
+        return stage.realm().getRank() < CultivationRealm.SPIRIT_TRANSFORMATION.getRank();
     }
 
     public static double getChaosQiRequirement(CultivationStage stage) {

@@ -275,6 +275,10 @@ public final class DaoScrollScreen extends Screen {
                 .displayOnlyValue()
                 .create(260, 0, 100, WIDGET_HEIGHT, Component.empty(), (button, value) -> {
                     this.realmDraft = value;
+                    if (value == CultivationRealm.QI_GUIDING) {
+                        this.layerBox.setValue("1");
+                    }
+                    updateWidgetState();
                 });
         addScrollWidget(this.realmButton, 260, y, 100, WIDGET_HEIGHT, Page.GENERAL);
         this.layerBox = createIntegerBox(
@@ -539,7 +543,7 @@ public final class DaoScrollScreen extends Screen {
     private void updateWidgetState() {
         if (this.stageToggle != null) {
             this.realmButton.active = this.stageEnabled;
-            this.layerBox.active = this.stageEnabled;
+            this.layerBox.active = this.stageEnabled && this.realmDraft != CultivationRealm.QI_GUIDING;
         }
         if (this.rootToggle != null) {
             this.rootLengthBox.active = this.rootEnabled;

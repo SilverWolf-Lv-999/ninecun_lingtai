@@ -21,7 +21,7 @@ public final class PushingMountainsUtility {
     }
 
     public static double getMaximumSelectionDistance(CultivationStage stage) {
-        int realmGrowth = Math.max(0, stage.realm().ordinal() - CultivationRealm.GOLDEN_CORE.ordinal());
+        int realmGrowth = Math.max(0, stage.realm().getRank() - CultivationRealm.GOLDEN_CORE.getRank());
         double exponentialDistance = CommonConfig.PUSHING_MOUNTAINS_BASE_SELECTION_DISTANCE.get()
                 * Math.pow(2.0D, realmGrowth)
                 * (1.0D + (stage.layer() - 1) * 0.12D);
@@ -33,7 +33,7 @@ public final class PushingMountainsUtility {
     }
 
     public static long getProgressionIndex(CultivationStage stage) {
-        return (long) stage.realm().ordinal() * CultivationStage.MAXIMUM_LAYER + stage.layer();
+        return (long) stage.realm().getRank() * CultivationStage.MAXIMUM_LAYER + stage.layer();
     }
 
     public static AABB createSelectionBox(BlockPos first, BlockPos second) {

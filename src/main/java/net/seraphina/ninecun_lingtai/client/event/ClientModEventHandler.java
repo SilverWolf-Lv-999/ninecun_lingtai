@@ -1,5 +1,9 @@
 package net.seraphina.ninecun_lingtai.client.event;
 
+import net.seraphina.ninecun_lingtai.client.utility.QiGuidingRenderUtility;
+import net.seraphina.ninecun_lingtai.client.render.shader.screen.post.PostProcessingShaders;
+import net.seraphina.ninecun_lingtai.client.render.shader.screen.pre.PreProcessingShaders;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.seraphina.ninecun_lingtai.ModMain;
 import net.seraphina.ninecun_lingtai.client.animation.LightFlightAnimationManager;
@@ -140,6 +144,13 @@ public final class ClientModEventHandler {
     );
 
     @SubscribeEvent
+    public static void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
+        ScreenShaderEffects.register();
+        event.registerReloadListener(PostProcessingShaders.INSTANCE);
+        event.registerReloadListener(PreProcessingShaders.INSTANCE);
+    }
+
+    @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         ScreenShaderEffects.register();
         CultivationDefenseUtility.installClientDefenseProvider(
@@ -274,6 +285,7 @@ public final class ClientModEventHandler {
 
     @SubscribeEvent
     public static void onRegisterShaders(RegisterShadersEvent event) throws IOException {
+        QiGuidingRenderUtility.register(event);
         net.seraphina.ninecun_lingtai.client.render.ink.InkScreenRenderer.registerShader(event);
         CosmicItemShaders.onRegisterShaders(event);
         VanillaCosmicShaders.onRegisterShaders(event);

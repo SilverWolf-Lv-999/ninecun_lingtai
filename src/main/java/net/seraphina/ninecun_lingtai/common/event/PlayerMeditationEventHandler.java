@@ -2,6 +2,7 @@ package net.seraphina.ninecun_lingtai.common.event;
 
 import net.seraphina.ninecun_lingtai.ModMain;
 import net.seraphina.ninecun_lingtai.common.player.PlayerMeditationManager;
+import net.seraphina.ninecun_lingtai.common.cultivation.QiGuidingManager;
 import net.seraphina.ninecun_lingtai.common.player.PlayerSoulRoamingManager;
 import net.seraphina.ninecun_lingtai.common.ascension.AscensionManager;
 import net.seraphina.ninecun_lingtai.common.tribulation.TribulationManager;
@@ -58,6 +59,9 @@ public final class PlayerMeditationEventHandler {
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            QiGuidingManager.cancel(player);
+        }
         if (event.getEntity() instanceof ServerPlayer player
                 && PlayerMeditationManager.isMeditating(player)
                 && !PlayerSoulRoamingManager.isSoulRoaming(player)) {
@@ -67,6 +71,9 @@ public final class PlayerMeditationEventHandler {
 
     @SubscribeEvent
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            QiGuidingManager.cancel(player);
+        }
         if (event.getEntity() instanceof ServerPlayer player
                 && PlayerMeditationManager.isMeditating(player)
                 && !PlayerSoulRoamingManager.isSoulRoaming(player)) {
@@ -76,6 +83,9 @@ public final class PlayerMeditationEventHandler {
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            QiGuidingManager.cancel(player);
+        }
         if (event.getEntity() instanceof ServerPlayer player
                 && !PlayerSoulRoamingManager.isSoulRoaming(player)) {
             TribulationManager.fail(player);

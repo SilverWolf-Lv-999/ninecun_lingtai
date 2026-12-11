@@ -9,12 +9,16 @@ public record CultivationStage(CultivationRealm realm, int layer) {
 
     public CultivationStage {
         Objects.requireNonNull(realm, "realm");
-        if (layer < MINIMUM_LAYER || layer > MAXIMUM_LAYER) {
+        if (layer < MINIMUM_LAYER || layer > MAXIMUM_LAYER
+                || (realm == CultivationRealm.QI_GUIDING && layer != 1)) {
             throw new IllegalArgumentException("Cultivation layer must be between one and nine");
         }
     }
 
     public Optional<CultivationStage> next() {
+        if (this.realm == CultivationRealm.QI_GUIDING) {
+            return Optional.of(first());
+        }
         if (this.layer < MAXIMUM_LAYER) {
             return Optional.of(new CultivationStage(this.realm, this.layer + 1));
         }

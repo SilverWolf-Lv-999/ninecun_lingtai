@@ -12,7 +12,7 @@ public final class SoulSenseUtility {
 
     public static boolean canUseSoulSense(Player player) {
         return PlayerAptitudeData.getSoulStrength(player).isPresent()
-                && PlayerCultivationData.getStage(player).isPresent();
+                && PlayerCultivationData.getStage(player).map(stage -> stage.realm().getRank() >= 0).orElse(false);
     }
 
     public static double getRange(Player player) {
@@ -23,7 +23,7 @@ public final class SoulSenseUtility {
             return 0.0D;
         }
         int realmIndex = PlayerCultivationData.getStage(player)
-                .map(stage -> stage.realm().ordinal())
+                .map(stage -> stage.realm().getRank())
                 .orElse(0);
         double base = CommonConfig.SOUL_SENSE_BASE_RANGE.get()
                 + CommonConfig.SOUL_SENSE_PER_STAR_RANGE.get() * (stars - 1);

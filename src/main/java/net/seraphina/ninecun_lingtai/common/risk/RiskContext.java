@@ -55,6 +55,6 @@ public record RiskContext(
 
     /** 境界档序数：凡人/未知与练气同为 0，仙为 8。用于预算缩放。 */
     public int realmIndex() {
-        return this.realmTier == null ? 0 : this.realmTier.ordinal();
+        return this.realmTier == null ? 0 : Math.max(0, this.realmTier.getRank());
     }
 }

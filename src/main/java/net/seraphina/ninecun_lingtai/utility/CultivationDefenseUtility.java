@@ -62,7 +62,7 @@ public final class CultivationDefenseUtility {
         if (stage.realm() == CultivationRealm.FOUNDATION_ESTABLISHMENT) {
             return qiRefiningHealth + stage.layer() * FOUNDATION_HEALTH_PER_LAYER;
         }
-        if (stage.realm().ordinal() >= CultivationRealm.GOLDEN_CORE.ordinal()) {
+        if (stage.realm().getRank() >= CultivationRealm.GOLDEN_CORE.getRank()) {
             return qiRefiningHealth + CultivationStage.MAXIMUM_LAYER * FOUNDATION_HEALTH_PER_LAYER;
         }
         return 0.0D;
@@ -113,7 +113,7 @@ public final class CultivationDefenseUtility {
                 && isAttackerCultivationLower(defenderStage, attackerStage)) {
             return Optional.of(createDefensiveReaction(defenderStage, attackerStage, incomingDamage, true));
         }
-        if (defenderStage.realm().ordinal() >= CultivationRealm.NASCENT_SOUL.ordinal()
+        if (defenderStage.realm().getRank() >= CultivationRealm.NASCENT_SOUL.getRank()
                 && isAttackerAtLeastOneMajorRealmLower(defenderStage, attackerStage)) {
             return Optional.of(createDefensiveReaction(defenderStage, attackerStage, incomingDamage, false));
         }
@@ -131,7 +131,7 @@ public final class CultivationDefenseUtility {
         if (stage.realm() == CultivationRealm.NASCENT_SOUL) {
             return DefenseResourceType.SPIRITUAL_POWER;
         }
-        if (stage.realm().ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()) {
+        if (stage.realm().getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank()) {
             return DefenseResourceType.DAO;
         }
         return DefenseResourceType.NONE;
@@ -233,7 +233,7 @@ public final class CultivationDefenseUtility {
             return NASCENT_SOUL_SPIRITUAL_POWER_BASE
                     + (stage.layer() - CultivationStage.MINIMUM_LAYER) * NASCENT_SOUL_SPIRITUAL_POWER_PER_LAYER;
         }
-        if (stage.realm().ordinal() >= CultivationRealm.SPIRIT_TRANSFORMATION.ordinal()) {
+        if (stage.realm().getRank() >= CultivationRealm.SPIRIT_TRANSFORMATION.getRank()) {
             return getMaximumDaoResource(stage);
         }
         return 0;
@@ -261,7 +261,7 @@ public final class CultivationDefenseUtility {
     }
 
     public static boolean isFullyImmuneToHighDamage(CultivationStage stage) {
-        return stage.realm().ordinal() > CultivationRealm.SPIRIT_TRANSFORMATION.ordinal();
+        return stage.realm().getRank() > CultivationRealm.SPIRIT_TRANSFORMATION.getRank();
     }
 
     public static OptionalInt getHighDamageImmunityCost(CultivationStage stage) {
@@ -324,15 +324,15 @@ public final class CultivationDefenseUtility {
         double verticalKnockback = Math.min(
                 MAXIMUM_VERTICAL_KNOCKBACK,
                 BASE_VERTICAL_KNOCKBACK
-                        + defenderStage.realm().ordinal() * VERTICAL_KNOCKBACK_PER_DEFENDER_REALM
+                        + defenderStage.realm().getRank() * VERTICAL_KNOCKBACK_PER_DEFENDER_REALM
                         + strengthGap * VERTICAL_KNOCKBACK_PER_STRENGTH_GAP
         );
         return new DefensiveReaction(reflectedDamage, horizontalKnockback, verticalKnockback, showsBodyShield);
     }
 
     private static int getMaximumDaoResource(CultivationStage stage) {
-        int spiritTransformationRealmIndex = CultivationRealm.SPIRIT_TRANSFORMATION.ordinal();
-        int stageRealmIndex = stage.realm().ordinal();
+        int spiritTransformationRealmIndex = CultivationRealm.SPIRIT_TRANSFORMATION.getRank();
+        int stageRealmIndex = stage.realm().getRank();
         int maximum = DAO_BASE;
         for (int realmIndex = spiritTransformationRealmIndex; realmIndex <= stageRealmIndex; realmIndex++) {
             int realmNumber = realmIndex + 1;
@@ -358,8 +358,8 @@ public final class CultivationDefenseUtility {
             CultivationStage defenderStage,
             Optional<CultivationStage> attackerStage
     ) {
-        int attackerRealm = attackerStage.map(stage -> stage.realm().ordinal()).orElse(-1);
-        return attackerRealm <= defenderStage.realm().ordinal() - 1;
+        int attackerRealm = attackerStage.map(stage -> stage.realm().getRank()).orElse(-1);
+        return attackerRealm <= defenderStage.realm().getRank() - 1;
     }
 
     private static void clampHealthToMaximum(LivingEntity entity) {

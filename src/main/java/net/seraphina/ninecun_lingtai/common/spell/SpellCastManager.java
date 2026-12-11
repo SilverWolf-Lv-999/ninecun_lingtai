@@ -232,7 +232,7 @@ public final class SpellCastManager {
     }
 
     public static int getCultivationStrength(CultivationStage stage) {
-        return stage.realm().ordinal() * CultivationStage.MAXIMUM_LAYER + stage.layer();
+        return stage.realm().getRank() * CultivationStage.MAXIMUM_LAYER + stage.layer();
     }
 
     private static String describeCost(Set<ElementType> costElements, double cost) {

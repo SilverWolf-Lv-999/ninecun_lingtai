@@ -735,5 +735,14 @@
   "screen.ninecun_lingtai.lingtai.close": "敛 墨",
   "screen.ninecun_lingtai.lingtai.hint": "点选换页　·　退出键敛墨",
   "screen.ninecun_lingtai.library.no_description": "暂无记述",
-  "screen.ninecun_lingtai.value_control.adjust_hint": "左键选中　·　滚轮或上下键调节"
+  "screen.ninecun_lingtai.value_control.adjust_hint": "左键选中　·　滚轮或上下键调节",
+  "screen.ninecun_lingtai.qi_guiding": "Qi Guiding",
+  "screen.ninecun_lingtai.qi_guiding_progress": "Grand circulations  %s / 36",
+  "screen.ninecun_lingtai.qi_guiding_waiting": "Settling your breath...",
+  "screen.ninecun_lingtai.qi_guiding_collect": "Hold left click and sweep through lights · %s / 10",
+  "screen.ninecun_lingtai.qi_guiding_enter": "One strand formed · Guide it to the golden point in your abdomen",
+  "screen.ninecun_lingtai.qi_guiding_circulate": "Follow the flowing meridian back to your dantian",
+  "screen.ninecun_lingtai.qi_guiding_exit": "Esc to leave · Completed circulations are saved",
+  "message.ninecun_lingtai.qi_guiding_unavailable": "Discover your spiritual root and stand on the ground to guide qi.",
+  "message.ninecun_lingtai.qi_guiding_complete": "Thirty-six grand circulations complete. You have reached Qi Refining I!"
 }
