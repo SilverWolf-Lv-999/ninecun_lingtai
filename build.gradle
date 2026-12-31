@@ -193,6 +193,16 @@ repositories {
         }
     }
     maven {
+        url = "https://cursemaven.com"
+    }
+    //添加仓库
+    maven {
+        url = "https://repo.sleeping.town/" 
+        content {
+           includeGroup("folk.sisby") 
+        }
+    }
+    maven {
         name = 'bmclapiForgeMirror'
         url = 'https://bmclapi2.bangbang93.com/maven'
         content {
@@ -258,7 +268,10 @@ dependencies {
     implementation fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${player_animator_version}")
     runtimeOnly files(patchedRimulib, patchedShootingStar)
     if (!serverRegression) {
-        runtimeOnly fg.deobf("curse.maven:inventory-tabs-forge-716101:${inventory_tabs_version}")
+        runtimeOnly ("folk.sisby:inventory-tabs:${inventory_tabs_version}") {   //由sisby维护的fabric版本 一般人默认装这个
+            exclude group: 'net.fabricmc'
+            exclude group: 'net.fabricmc.fabric-api'
+        }
     }
     implementation fg.deobf("curse.maven:Geckolib-388172:7025129")
     implementation(fg.deobf("ziyue.filters:filters-forge:${filters_api_version}")) {
